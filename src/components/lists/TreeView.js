@@ -15,7 +15,7 @@ import { createHierarchicalListOptions } from "../../utils/hierarchicalListOptio
 class TreeView {
   /**
    * @param {Object} [options={}]
-   * @param {Function|null} [options.onItemClick] - (item, tree) => void
+   * @param {Function|null} [options.onItemClick] - (item, tree, event) => void; the event has the modifier keys
    * @param {Function|null} [options.onToggle] - (item, expanded, tree) => void
    * @param {Function} [options.renderItem] - (item, tree, depth) => Control
    * @param {Function} [options.getChildren] - (item) => array
@@ -185,20 +185,20 @@ class TreeView {
     label.addClass("TreeView-label");
     row.add(label);
 
-    const select = () => {
+    const select = (event) => {
       this.setSelected(item);
-      if (this.onItemClick) this.onItemClick(item, tree);
+      if (this.onItemClick) this.onItemClick(item, tree, event);
     };
 
     row.onClick((event) => {
       if (event.target.closest(".TreeView-toggle")) return;
-      select();
+      select(event);
     });
 
     row.dom.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " " || event.code === "Space") {
         event.preventDefault();
-        select();
+        select(event);
       } else if (event.key === "ArrowRight" && hasChildren && !expanded) {
         event.preventDefault();
         this.setExpanded(item, true);

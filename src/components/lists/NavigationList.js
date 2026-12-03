@@ -17,14 +17,15 @@ import { createHierarchicalListOptions } from "../../utils/hierarchicalListOptio
 class NavigationList {
   /**
    * @param {Object} [options={}]
-   * @param {Function|null} [options.onItemClick] - (item, list) => void
+   * @param {Function|null} [options.onItemClick] - (item, list, event) => void; the event has the modifier keys
    * @param {Function|null} [options.onNavigate] - (item, "forward"|"back") => void
    * @param {Function} [options.renderItem] - (item, list) => Control
    * @param {Function} [options.getChildren] - (item) => array
    * @param {Function} [options.getLabel] - (item) => string
    * @param {Function} [options.getTitle] - (item) => string
    * @param {string} [options.emptyMessage]
-   * @param {boolean} [options.autoNavigate=true] - Drill into items that have children on click
+   * @param {boolean} [options.autoNavigate=true] - Drill into items that have children on click.
+   *   false: a click only calls onItemClick, and the chevron (a button) drills in.
    */
   constructor(options = {}) {
     this.history = [];
@@ -55,7 +56,7 @@ class NavigationList {
   }
 
   /**
-   * @param {Object} data - Root node (typically has children)
+   * @param {Object|null} data - Root node (typically has children); null empties the list.
    */
   setData(data) {
     this.rootData = data;
@@ -76,6 +77,18 @@ class NavigationList {
     return this;
   }
 
+  /**
+   * Show the last node of `path`, with the nodes before it as the way back.
+   * @param {Object[]} path - From the root down; an empty path shows the root.
+   */
+  showPath(path) {
+    if (!this.rootData) return this;
+    this.history = path.length ? path.slice(0, -1) : [];
+    this.currentData = path.length ? path[path.length - 1] : this.rootData;
+    this.refresh();
+    return this;
+  }
+
   navigateBack() {
     if (this.history.length === 0) return this;
     this.currentData = this.history.pop();
@@ -85,7 +98,12 @@ class NavigationList {
   }
 
   refresh() {
-    if (!this.currentData) return;
+    if (!this.currentData) {
+      this.header.setLeadingActions([]);
+      this.header.setTitle("");
+      this.content.clear();
+      return;
+    }
 
     const leadingActions = [];
 
@@ -146,12 +164,27 @@ class NavigationList {
     if (hasChildren) {
       const arrow = new Icon("chevron_right");
       arrow.addClass("NavigationList-chevron");
-      arrow.dom.setAttribute("aria-hidden", "true");
+      if (this.autoNavigate) {
+        arrow.dom.setAttribute("aria-hidden", "true");
+      } else {
+        arrow.dom.setAttribute("role", "button");
+        arrow.dom.setAttribute("aria-label", "Open");
+        arrow.dom.tabIndex = 0;
+        const open = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          this.navigateTo(item);
+        };
+        arrow.dom.addEventListener("click", open);
+        arrow.dom.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " " || event.code === "Space") open(event);
+        });
+      }
       row.add(arrow);
     }
 
-    const activate = () => {
-      if (this.onItemClick) this.onItemClick(item, list);
+    const activate = (event) => {
+      if (this.onItemClick) this.onItemClick(item, list, event);
       if (this.autoNavigate && hasChildren) this.navigateTo(item);
     };
 
@@ -159,7 +192,7 @@ class NavigationList {
     row.dom.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " " || event.code === "Space") {
         event.preventDefault();
-        activate();
+        activate(event);
       }
     });
 
