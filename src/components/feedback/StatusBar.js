@@ -3,6 +3,8 @@ import { Text, Container } from "../../primitives/ui.js";
 /**
  * Single-row status strip for the workspace footer. Message, progress, and
  * percentage sit side by side so the bar fits the 24px footer row.
+ * `update(null, text)` shows work with no known end: the fill sweeps and
+ * there is no percentage. `settle(text, ms)` shows a last message, then hides.
  *
  * @category Feedback
  */
@@ -19,6 +21,7 @@ class StatusBar extends Container {
 
         this.progress = 0;
         this.visible = false;
+        this._timer = null;
         this.parentContainer = null;
         this.textElement = null;
         this.percentageElement = null;
@@ -48,15 +51,22 @@ class StatusBar extends Container {
         }
     }
 
+    /**
+     * @param {number|null} progress - 0 to 1, or null when the end is not known.
+     * @param {string|null} [text]
+     */
     update(progress, text = null) {
+        this._clearTimer();
         this.show();
 
-        this.progress = Math.max(0, Math.min(1, progress));
+        const busy = progress == null || Number.isNaN(progress);
+        this.dom.classList.toggle("is-indeterminate", busy);
+        this.progress = busy ? 0 : Math.max(0, Math.min(1, progress));
         const percentage = Math.round(this.progress * 100);
-        this.progressElement.style.width = `${percentage}%`;
+        this.progressElement.style.width = busy ? "" : `${percentage}%`;
 
         if (this.percentageElement) {
-            this.percentageElement.textContent = `${percentage}%`;
+            this.percentageElement.textContent = busy ? "" : `${percentage}%`;
         }
 
         if (text != null && this.textElement) {
@@ -76,7 +86,25 @@ class StatusBar extends Container {
         return this;
     }
 
+    /**
+     * Show `text` with a full bar, then hide after `delay` ms.
+     * @param {string} text
+     * @param {number} [delay]
+     */
+    settle(text, delay = 700) {
+        this.update(1, text);
+        this._timer = setTimeout(() => this.hide(), delay);
+        return this;
+    }
+
+    _clearTimer() {
+        if (this._timer) clearTimeout(this._timer);
+        this._timer = null;
+    }
+
     hide() {
+        this._clearTimer();
+        this.dom.classList.remove("is-indeterminate");
         this.progress = 0;
         this.progressElement.style.width = "0%";
         if (this.percentageElement) {

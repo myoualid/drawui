@@ -416,8 +416,16 @@
 }
 
 .FloatingDialog > .PanelContent {
+  flex: 1 1 auto;
   gap: var(--dui-space-3);
   padding: 0.15rem 0.7rem 0.55rem;
+}
+
+/* A dialog is height: fit-content: its content takes its own height (a zero
+   basis collapses it), and scrolls once the dialog reaches its max-height. */
+.FloatingDialog > .PanelContent > .TabView,
+.FloatingDialog > .PanelContent > .TabView .TabView-content {
+  flex: 1 1 auto;
 }
 
 .Panel:not(.CollapsiblePanel) > .Header {
@@ -847,6 +855,11 @@
   font-weight: 550;
 }
 
+.Button.primary:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .Button.primary:hover {
   background: var(--dui-color-accent-hover);
   border-color: transparent;
@@ -1146,6 +1159,55 @@ button.FloatingWindow-dot:disabled {
   justify-content: flex-end;
   min-width: 7rem;
   padding: 4px 8px 2px;
+}
+
+/* Hidden ribbon parts, such as the groups of another work mode. */
+.RibbonBar [hidden] {
+  display: none !important;
+}
+
+.RibbonSearch {
+  align-items: center;
+  align-self: center;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  padding: 0 4px;
+}
+
+.RibbonSearch .InputSearch {
+  height: 1.7rem;
+  min-width: 11rem;
+  width: 13rem;
+}
+
+/* Two rows, then the next column. The tracks are max-content: otherwise an
+   item shrinks to its 14px box and the label paints over the next column. */
+.RibbonChecks {
+  align-content: center;
+  align-self: center;
+  column-gap: 0.75rem;
+  display: grid;
+  flex: 0 0 auto;
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  row-gap: 0.2rem;
+  width: max-content;
+}
+
+.RibbonCheck label {
+  align-items: center;
+  color: var(--dui-color-text);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--dui-font-ui);
+  font-size: var(--dui-font-size-sm);
+  font-weight: 500;
+  gap: 0.35rem;
+  line-height: 1.2;
+  user-select: none;
+  white-space: nowrap;
 }
 
 .RibbonBar select.InputDropdown {
@@ -2087,6 +2149,16 @@ progress::-moz-progress-bar {
   width: 0%;
 }
 
+.StatusBar.is-indeterminate .StatusBar-fill {
+  animation: dui-status-sweep 1.1s ease-in-out infinite;
+  width: 40%;
+}
+
+@keyframes dui-status-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
 .StatusBar-percentage {
   color: var(--dui-color-text-muted);
   flex: 0 0 auto;
@@ -2098,6 +2170,10 @@ progress::-moz-progress-bar {
 .SideBar {
   background: var(--dui-surface-bg);
   backdrop-filter: var(--dui-surface-blur);
+}
+
+.Operator {
+  cursor: pointer;
 }
 
 .Icon,

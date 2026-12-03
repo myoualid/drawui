@@ -188,9 +188,14 @@
   background-color: var(--dui-viewport-shell-bg);
 }
 
+/* A page with a full-bleed canvas (a 3D view) sets this to 0. */
 .World .Viewport canvas,
 .World #Viewport canvas {
-  padding: var(--dui-space-2);
+  padding: var(--dui-viewport-canvas-padding, var(--dui-space-2));
+}
+
+.World .Footer > .StatusBar {
+  width: auto;
 }
 
 .World .Footer {
@@ -220,6 +225,43 @@
   max-width: 100%;
   min-width: 0;
   width: 100%;
+}
+
+/* A side dock: an open panel is never taller than the dock, and its content
+   scrolls inside it. */
+.World .WorkspaceLeft .WorkspacePanel:not(.collapsed),
+.World .WorkspaceRight .WorkspacePanel:not(.collapsed) {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.World .WorkspaceLeft .WorkspacePanel:not(.collapsed) > .PanelContent,
+.World .WorkspaceRight .WorkspacePanel:not(.collapsed) > .PanelContent {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The bottom dock: the open panels share its height, a collapsed panel keeps
+   only its header, and when the open ones do not fit at their minimum height
+   the dock scrolls. */
+.World .WorkspaceBottom > .WorkspaceStack {
+  flex: 1 0 auto;
+  min-height: 100%;
+}
+
+.World .WorkspaceBottom .WorkspaceStack > .WorkspacePanel:not(.collapsed) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 8rem;
+}
+
+.World .WorkspaceBottom .WorkspaceStack > .WorkspacePanel:not(.collapsed) > .PanelContent {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
 }
 
 .World .DropTarget {
@@ -349,6 +391,20 @@
 
 .World.is-compact .WorkspaceStack > .is-compact-active {
   border-bottom: 0;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* With no header to expand it from, the active panel shows its content even
+   when it was collapsed in the wide layout. */
+.World.is-compact .WorkspaceStack > .is-compact-active > .PanelContent {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
 }
 
 /* The tab names the panel; Header sets display inline. */

@@ -1,4 +1,4 @@
-import { Container, Icon, Image, Text, Button, InputDropdown } from "../../primitives/ui.js";
+import { Container, Icon, Image, Text, Button, InputDropdown, InputSearch, Checkbox } from "../../primitives/ui.js";
 import { RibbonBar } from "../../components/panels/RibbonBar.js";
 
 /**
@@ -8,8 +8,12 @@ import { RibbonBar } from "../../components/panels/RibbonBar.js";
  * {@link WorkspaceLayout} can attach grid tracks, resizers, and stacks.
  * A node is `{ id, name?, type?, icon?, url?, style?, disabled?, children? }`.
  * Inside a ribbon, `type: "Button"` becomes a button, `type: "Dropdown"` becomes
- * a labeled menu (`options`, `value`), and `type: "RibbonGroup"` is a category
- * whose `name` sits under its children. Everything else is a container.
+ * a labeled menu (`options`, `value`), `type: "Search"` a search field
+ * (`placeholder`, `title`), `type: "Checkbox"` a labeled check box, and
+ * `type: "RibbonGroup"` is a category whose `name` sits under its children.
+ * The check boxes of one group fill two rows, then the next column. A
+ * Search or Checkbox keeps `id` on its outer element, with the input inside.
+ * Everything else is a container.
  *
  * @category Shell
  * @typedef {Object} WorldComponentNode
@@ -19,6 +23,8 @@ import { RibbonBar } from "../../components/panels/RibbonBar.js";
  * @property {string} [icon]
  * @property {string} [url]
  * @property {boolean} [disabled]
+ * @property {string} [placeholder]
+ * @property {string} [title]
  * @property {Object<string, string>} [style]
  * @property {WorldComponentNode[]} [children]
  */
@@ -140,7 +146,7 @@ function isRibbonGroupNode(component, parent = null) {
  */
 function isRibbonControlNode(component, parent = null) {
   if (!inRibbon(parent)) return false;
-  return component.type === "Button" || component.type === "Dropdown";
+  return ["Button", "Dropdown", "Search", "Checkbox"].includes(component.type);
 }
 
 /**
@@ -167,6 +173,20 @@ function placeRibbonGroup(component, parent, ctx) {
   for (const child of component.children ?? []) {
     walkComponent(child, items, ctx);
   }
+  packRibbonChecks(items);
+}
+
+/**
+ * The check boxes of a group share a grid: two rows, then the next column.
+ * @param {Container} items
+ */
+function packRibbonChecks(items) {
+  const checks = [...items.dom.children].filter((el) => el.classList.contains("RibbonCheck"));
+  if (checks.length === 0) return;
+  const pack = document.createElement("div");
+  pack.className = "RibbonChecks";
+  checks[0].before(pack);
+  for (const check of checks) pack.append(check);
 }
 
 /**
@@ -178,7 +198,68 @@ function placeRibbonControl(component, parent) {
     placeRibbonDropdown(component, parent);
     return;
   }
+  if (component.type === "Search") {
+    placeRibbonSearch(component, parent);
+    return;
+  }
+  if (component.type === "Checkbox") {
+    placeRibbonCheckbox(component, parent);
+    return;
+  }
   placeRibbonButton(component, parent);
+}
+
+/**
+ * @param {Container} host
+ * @param {WorldComponentNode} component
+ * @param {string} type
+ */
+function identify(host, component, type) {
+  if (component.id) {
+    host.setId(component.id);
+    host.addClass(component.id);
+  }
+  host.dom.dataset.type = type;
+  if (component.style) host.setStyles(component.style);
+}
+
+/**
+ * A search field. The keys typed in it stay in it.
+ * @param {WorldComponentNode} component
+ * @param {Container|null} parent
+ */
+function placeRibbonSearch(component, parent) {
+  const input = new InputSearch(component.placeholder ?? component.name ?? "Search");
+  input.dom.autocomplete = "off";
+  input.dom.spellcheck = false;
+  if (component.title) input.dom.title = component.title;
+  if (component.disabled) input.dom.disabled = true;
+  input.dom.addEventListener("keydown", (event) => event.stopPropagation());
+  input.dom.addEventListener("pointerdown", (event) => event.stopPropagation());
+  const host = new Container().addClass("RibbonSearch").add(input);
+  identify(host, component, "Search");
+  parent?.add(host);
+}
+
+/**
+ * A check box with its label on the right.
+ * @param {WorldComponentNode} component
+ * @param {Container|null} parent
+ */
+function placeRibbonCheckbox(component, parent) {
+  const input = new Checkbox(false);
+  input.dom.setAttribute("aria-label", component.name ?? "");
+  if (component.disabled) input.dom.disabled = true;
+  input.dom.addEventListener("keydown", (event) => event.stopPropagation());
+  const text = document.createElement("span");
+  text.textContent = component.name ?? "";
+  const label = document.createElement("label");
+  label.append(input.dom, text);
+  label.addEventListener("pointerdown", (event) => event.stopPropagation());
+  const host = new Container().addClass("RibbonCheck");
+  host.dom.append(label);
+  identify(host, component, "Checkbox");
+  parent?.add(host);
 }
 
 /**

@@ -193,7 +193,17 @@ declare module "@aeco-dev/gui" {
   export class TreeView extends Control {}
   export class FloatingWindow extends Control {}
   export class FloatingDialog extends Control {}
-  export class StatusBar extends Control {}
+  export class StatusBar extends Control {
+    constructor(options?: { showPercentage?: boolean; showText?: boolean; initialText?: string });
+    parentContainer: HTMLElement | null;
+    /** progress 0 to 1, or null when the end is not known. */
+    update(progress: number | null, text?: string | null): this;
+    /** Show text with a full bar, then hide after delay ms. */
+    settle(text: string, delay?: number): this;
+    show(): this;
+    hide(): this;
+    destroy(): this;
+  }
   export class ThemeToggle extends Control {
     constructor(options?: { theme?: "light" | "dark"; onChange?: (theme: "light" | "dark") => void });
     setTheme(theme: "light" | "dark", notify?: boolean): this;
