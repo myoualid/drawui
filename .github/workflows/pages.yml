@@ -1,0 +1,56 @@
+name: Deploy the demo page
+
+# Builds the library and puts its demo page (examples/) on GitHub Pages.
+# The Pages source of the repository must be "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and test
+        run: npm test
+
+      # The demo page loads ../dist/, so the site keeps the two folders
+      # side by side. The first page sends the reader to the demo.
+      - name: Collect the site
+        run: |
+          mkdir _site
+          cp -r examples dist _site/
+          echo '<!DOCTYPE html><meta charset="utf-8"><title>aeco-dev GUI</title><meta http-equiv="refresh" content="0; url=examples/">' > _site/index.html
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

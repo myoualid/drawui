@@ -18,7 +18,7 @@ app.addPanel( { id: 'models', dock: 'left', label: 'Models', icon: 'folder_open'
 app.viewport.append( myCanvas );
 ```
 
-`examples/index.html` shows each widget in one workspace.
+`examples/index.html` shows each widget in one workspace. The same page is online at <https://myoualid.github.io/drawui/>.
 
 ## Install
 
