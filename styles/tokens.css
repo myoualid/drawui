@@ -1,6 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inconsolata:wght@200;300;400;500;600;700&display=swap");
-
 :root {
   /*
    * Color — the Bonsai viewer palette: slate greys with one green accent
@@ -93,9 +90,10 @@
   --dui-surface-blur: none;
   --dui-surface-saturate: 1;
 
-  /* ——— App shell layout (World / HeaderBar / viewport chrome) ——— */
+  /* ——— Workspace: the ribbon with its tab strip, and the footer ——— */
   --dui-headerbar-height: 36px;
-  --dui-sidebar-width: 44px;
+  --dui-ribbon-height: 108px;
+  --dui-footer-height: 24px;
   --dui-logo-size: calc(var(--dui-headerbar-height) - var(--dui-space-2));
   --dui-logo-wordmark-max-width: 150px;
 

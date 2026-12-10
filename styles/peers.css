@@ -1,6 +1,0 @@
-/* Optional GUI widgets: charts, grids, gantt, node graph.
-   Import @aeco-dev/gui/gui.css as well. */
-@import "./components/nodes.css";
-@import "./components/hud.css";
-@import "./components/scheduling.css";
-@import "./components/ag-grid-custom.css";

@@ -1,37 +1,54 @@
 {
-  "name": "aeco-dev-gui",
-  "private": true,
-  "version": "0.2.4",
-  "description": "A lightweight UI library for Aeco Industry. Published as @aeco-dev/gui and @aeco-dev/layout.",
+  "name": "@aeco-dev/gui",
+  "version": "0.3.0",
+  "description": "Widgets for the pages of a Bonsai Web application: plain DOM elements, a ribbon, docked panels and dialogs.",
   "type": "module",
-  "workspaces": [
-    "packages/gui",
-    "packages/layout"
+  "main": "./dist/gui.js",
+  "module": "./dist/gui.js",
+  "style": "./dist/gui.css",
+  "types": "./dist/types/index.d.ts",
+  "sideEffects": [
+    "**/*.css"
   ],
+  "files": [
+    "dist",
+    "SKILL.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/gui.js"
+    },
+    "./gui.css": "./dist/gui.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false",
+    "test": "npm run build && node --test tests/gui.test.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "ui",
+    "dom",
+    "components",
+    "aeco-dev"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/myoualid/drawui.git"
+  },
+  "license": "MIT",
   "engines": {
     "node": ">=18"
   },
-  "scripts": {
-    "build": "node ./scripts/build.mjs",
-    "dev": "node ./scripts/build.mjs --watch",
-    "build:source-check": "node --input-type=module -e \"import './src/gui/index.js'; import './src/layout/index.js'\"",
-    "examples": "npm run build && npx --yes serve docs -p 5173",
-    "build:catalog": "node ./scripts/generate-min-catalog.mjs",
-    "docs:index": "node ./scripts/generate-docs.mjs",
-    "docs:api": "typedoc && node ./scripts/enhance-typedoc.mjs",
-    "docs": "npm run docs:index && npm run docs:api && npm run build:catalog",
-    "check:docs": "npm run docs && git diff --exit-code docs/generated docs/ai",
-    "check:entrypoints": "node ./scripts/check-entrypoints.mjs",
-    "check:package-contents": "node ./scripts/check-package-contents.mjs"
-  },
-  "license": "MIT",
   "devDependencies": {
-    "@highlightjs/cdn-assets": "11.11.1",
-    "ag-grid-community": "35.2.1",
-    "chart.js": "4.4.7",
     "esbuild": "^0.25.0",
-    "jsgantt-improved": "2.8.10",
-    "showdown": "2.1.0",
-    "typedoc": "^0.28.5"
+    "happy-dom": "^21.0.0",
+    "typescript": "^5.8.0"
   }
 }

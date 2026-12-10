@@ -130,15 +130,7 @@ h4 { font-size: var(--dui-font-size-h4); font-weight: 600; }
 h5 { font-size: var(--dui-font-size-h5); font-weight: 600; }
 h6 { font-size: var(--dui-font-size-h6); font-weight: 600; }
 
-.centered {
-  align-items: center;
-  text-align: center;
-}
-
-.fill-height {
-  height: 100%;
-}
-
-.justify-between {
-  justify-content: space-between;
+/* `element.hidden = true` hides an element whatever its display is. */
+[hidden] {
+  display: none !important;
 }

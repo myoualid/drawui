@@ -1,4 +1,4 @@
-/* World shell grid. Region classes come from the world config ids. */
+/* The grid of workspace(): the ribbon, the docks, the viewport and the footer. */
 
 .World {
   display: grid;
@@ -40,7 +40,7 @@
   z-index: 2;
 }
 
-.World .HeaderBar > #HeaderMenu {
+.World .HeaderBar > .LayoutToggleBar {
   flex: 0 0 auto;
   margin-left: auto;
 }
@@ -93,8 +93,7 @@
   color: var(--dui-color-text);
 }
 
-.World .RibbonMenu > .RibbonBar,
-.World #RibbonBar {
+.World .RibbonMenu > .RibbonBar {
   background: var(--dui-ribbon-bg);
   border-top: 1px solid var(--dui-color-border);
   flex: 1 1 auto;
@@ -109,8 +108,7 @@
   width: 100%;
 }
 
-.World .RibbonBar::-webkit-scrollbar,
-.World #RibbonBar::-webkit-scrollbar {
+.World .RibbonBar::-webkit-scrollbar {
   display: none;
 }
 
@@ -156,6 +154,11 @@
   grid-row: 4;
 }
 
+.World .Resizer {
+  height: auto;
+  width: auto;
+}
+
 .World .Resizer-left {
   grid-column: 2;
   grid-row: 2 / 5;
@@ -171,8 +174,8 @@
   grid-row: 3;
 }
 
-.World .Viewport,
-.World #Viewport {
+.World .Viewport {
+  background-color: var(--dui-viewport-shell-bg);
   grid-column: 3;
   grid-row: 2;
   height: 100%;
@@ -184,13 +187,8 @@
   z-index: 1;
 }
 
-.World .Viewport {
-  background-color: var(--dui-viewport-shell-bg);
-}
-
 /* A page with a full-bleed canvas (a 3D view) sets this to 0. */
-.World .Viewport canvas,
-.World #Viewport canvas {
+.World .Viewport canvas {
   padding: var(--dui-viewport-canvas-padding, var(--dui-space-2));
 }
 
@@ -291,50 +289,6 @@
   width: auto;
 }
 
-.Module {
-  align-items: center;
-  border: 1px solid transparent;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  height: var(--dui-sidebar-width);
-  justify-content: center;
-  padding: var(--dui-space-2);
-  user-select: none;
-  width: var(--dui-sidebar-width);
-}
-
-.Module:hover {
-  color: var(--dui-color-accent);
-}
-
-.ModuleName {
-  font-size: var(--dui-font-size-xs);
-}
-
-#ApplicationStateBar {
-  gap: var(--dui-space-2);
-  left: var(--dui-space-2);
-  max-width: calc(100% - var(--dui-sidebar-width) - var(--dui-space-2));
-  overflow-y: scroll;
-  position: absolute;
-  scrollbar-width: none;
-  top: var(--dui-space-2);
-  z-index: 3;
-}
-
-@media screen and (max-width: 1023px) {
-  :root {
-    --dui-sidebar-width: 44px;
-    --dui-logo-size: calc(44px - var(--dui-space-2));
-  }
-
-  .World .HeaderBar {
-    height: 44px;
-    width: calc(100% - var(--dui-sidebar-width));
-  }
-}
-
 /* Compact shell (tablets, phones). Layout sets the grid areas inline: one
    tabbed workspace beside the viewport in landscape, above it in portrait,
    and the ribbon menu as a bar along the bottom. */
@@ -344,7 +298,7 @@
   display: none;
 }
 
-.World.is-compact #LayoutToggleBar > [data-position] {
+.World.is-compact .LayoutToggleBar > [data-dock] {
   display: none;
 }
 
@@ -412,8 +366,7 @@
   display: none !important;
 }
 
-.World.is-compact .Viewport,
-.World.is-compact #Viewport {
+.World.is-compact .Viewport {
   grid-area: viewport;
 }
 
@@ -438,7 +391,7 @@
 }
 
 /* No footer row: the footer sits on the top edge of the bar at zero height
-   and its status floats above it as a pill. `.StatusBar.is-idle` hides it. */
+   and its status floats above it as a pill. */
 .World.is-compact .Footer {
   align-self: start;
   grid-area: bar;
@@ -468,7 +421,6 @@
   width: min(20rem, calc(100% - 7rem));
 }
 
-.World .Footer .StatusBar.is-idle,
 .World.is-compact.is-ribbon-open .Footer .StatusBar {
   opacity: 0;
   pointer-events: none;
@@ -525,7 +477,7 @@
 }
 
 /* Ribbon tray: hidden until a work mode (or the Tools toggle) opens it. */
-.World.is-compact #RibbonBar {
+.World.is-compact .RibbonBar {
   background: var(--dui-surface-raised-bg);
   border-top: 1px solid var(--dui-color-border-strong);
   bottom: 100%;
@@ -543,11 +495,11 @@
   row-gap: var(--dui-space-3);
 }
 
-.World.is-compact.is-ribbon-open #RibbonBar {
+.World.is-compact.is-ribbon-open .RibbonBar {
   display: flex;
 }
 
-.World.is-compact #RibbonBar .Button {
+.World.is-compact .RibbonBar .Button {
   min-height: 56px;
   min-width: 72px;
 }
@@ -558,9 +510,8 @@
   border-top: 0;
 }
 
-.World.is-workspace-hidden .HeaderBar > :not(#HeaderMenu),
-.World.is-workspace-hidden #HeaderMenu > :not(#LayoutToggleBar),
-.World.is-workspace-hidden #LayoutToggleBar > :not(.LayoutToggle-panels) {
+.World.is-workspace-hidden .HeaderBar > :not(.LayoutToggleBar),
+.World.is-workspace-hidden .LayoutToggleBar > :not(.LayoutToggle-panels) {
   display: none !important;
 }
 
