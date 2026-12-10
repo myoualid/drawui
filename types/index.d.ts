@@ -188,6 +188,48 @@ declare module "@aeco-dev/gui" {
     setSubtitle(subtitle: string): this;
     setIcon(icon: string): this;
   }
+  export class StatTile extends Control {
+    constructor(options?: {
+      label?: string;
+      value?: string | number;
+      hint?: string;
+      tone?: "" | "accent" | "warning" | "danger";
+      onClick?: () => void;
+    });
+    setValue(value: string | number): this;
+    setLabel(label: string): this;
+    setHint(hint: string): this;
+    setTone(tone: "" | "accent" | "warning" | "danger"): this;
+  }
+  export interface NavRailItem {
+    id: string;
+    label: string;
+    icon?: string | Node | Control;
+    badge?: string | number;
+    disabled?: boolean;
+  }
+  export interface NavRailSection {
+    label?: string;
+    items: NavRailItem[];
+  }
+  export class NavRail extends Control {
+    constructor(options?: {
+      label?: string;
+      sections?: NavRailSection[];
+      selected?: string | null;
+      collapsed?: boolean;
+      collapsible?: boolean;
+      onSelect?: (id: string, item: NavRailItem) => void;
+      onToggle?: (collapsed: boolean) => void;
+    });
+    collapsed: boolean;
+    selected: string | null;
+    setSections(sections: NavRailSection[]): this;
+    select(id: string | null): this;
+    setBadge(id: string, value?: string | number | null): this;
+    setCollapsed(collapsed: boolean, notify?: boolean): this;
+    toggle(): this;
+  }
   export class SortableList extends Control {}
   export class NavigationList extends Control {}
   export class TreeView extends Control {}

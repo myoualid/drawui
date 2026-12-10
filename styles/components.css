@@ -415,11 +415,6 @@
   width: 100%;
 }
 
-.FloatingDialog > .PanelContent {
-  gap: var(--dui-space-3);
-  padding: 0.15rem 0.7rem 0.55rem;
-}
-
 .Panel:not(.CollapsiblePanel) > .Header {
   background: transparent;
   border: 0;
@@ -767,7 +762,6 @@
   gap: 6px;
   min-height: auto;
   overflow: visible;
-  padding: 6px 0 4px;
 }
 
 .WorkspacePanel.CollapsiblePanel > .PanelContent {
@@ -778,7 +772,6 @@
   gap: 10px;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 10px var(--dui-panel-inset);
 }
 
 .CollapsiblePanel > .PanelContent > .TabView {
@@ -803,9 +796,6 @@
   display: none;
 }
 
-.CollapsiblePanel > .PanelContent > .InputList {
-  padding: 2px 4px 8px;
-}
 
 .CollapsiblePanel-toggle {
   color: var(--dui-inspector-key);
@@ -2285,3 +2275,72 @@ html.SortableList-sorting * {
   min-width: 0;
 }
 
+
+/* StatTile: one figure over its label. */
+.StatTile {
+  align-items: flex-start;
+  background: var(--dui-surface-bg);
+  border: 1px solid var(--dui-color-border);
+  border-radius: var(--dui-radius);
+  box-sizing: border-box;
+  color: var(--dui-color-text);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--dui-font-ui);
+  gap: 2px;
+  min-width: 96px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+button.StatTile {
+  appearance: none;
+  cursor: pointer;
+  transition: background var(--dui-transition-fast), border-color var(--dui-transition-fast);
+}
+
+button.StatTile:hover {
+  background: var(--dui-color-surface-hover);
+  border-color: var(--dui-color-border-strong);
+}
+
+button.StatTile:focus-visible {
+  box-shadow: var(--dui-focus-ring);
+  outline: none;
+}
+
+.StatTile-value {
+  color: var(--dui-color-text-hover);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.StatTile[data-tone="accent"] > .StatTile-value {
+  color: var(--dui-color-accent);
+}
+
+.StatTile[data-tone="warning"] > .StatTile-value {
+  color: var(--dui-color-warning);
+}
+
+.StatTile[data-tone="danger"] > .StatTile-value {
+  color: var(--dui-color-danger);
+}
+
+.StatTile-label {
+  color: var(--dui-color-text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.StatTile-hint {
+  color: var(--dui-color-text-subtle);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.StatTile [hidden] {
+  display: none;
+}

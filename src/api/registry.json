@@ -860,6 +860,19 @@
       "notes": "SPA host with sidebar navigation and hash routing."
     },
     {
+      "name": "NavRail",
+      "category": "shell",
+      "status": "stable",
+      "entrypoints": [
+        "@aeco-dev/gui"
+      ],
+      "emits": [
+        "NavRail",
+        "NavRail-item"
+      ],
+      "notes": "Vertical app navigation in sections; collapses to an icon strip."
+    },
+    {
       "name": "NavigationView",
       "category": "shell",
       "status": "stable",
@@ -897,6 +910,18 @@
         "SummaryCard"
       ],
       "notes": "Bordered icon, title and secondary line for one item."
+    },
+    {
+      "name": "StatTile",
+      "category": "collections",
+      "status": "stable",
+      "entrypoints": [
+        "@aeco-dev/gui"
+      ],
+      "emits": [
+        "StatTile"
+      ],
+      "notes": "One figure over its label; a button when it has onClick."
     },
     {
       "name": "NodeGraph",

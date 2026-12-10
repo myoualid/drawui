@@ -27,15 +27,36 @@ const peerPackages = [
   "@highlightjs/cdn-assets",
 ];
 
-const peerExternals = [
-  "chart.js/auto",
-  "chart.js/*",
-  "ag-grid-community",
-  "jsgantt-improved",
-  "showdown",
-  "@highlightjs/cdn-assets/es/highlight.min.js",
-  "@highlightjs/cdn-assets/*",
-];
+// The URL each optional peer import loads from, at the version in
+// package.json. gui.js imports these URLs directly, so a page needs no
+// import map; importmap.full.json lists the same table for older pages.
+function peerUrls() {
+  const v = (name) => peerVersion(name);
+  return {
+    "chart.js/auto": `https://cdn.jsdelivr.net/npm/chart.js@${v("chart.js")}/auto/+esm`,
+    "ag-grid-community": `https://cdn.jsdelivr.net/npm/ag-grid-community@${v("ag-grid-community")}/dist/package/main.esm.mjs`,
+    "jsgantt-improved": `https://cdn.jsdelivr.net/npm/jsgantt-improved@${v("jsgantt-improved")}/+esm`,
+    showdown: `https://cdn.jsdelivr.net/npm/showdown@${v("showdown")}/+esm`,
+    "@highlightjs/cdn-assets/es/highlight.min.js": `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@${v("@highlightjs/cdn-assets")}/es/highlight.min.js`,
+  };
+}
+
+// Rewrites each peer import to its URL and leaves it external.
+const peerUrlPlugin = {
+  name: "peer-urls",
+  setup(build) {
+    const urls = peerUrls();
+    build.onResolve({ filter: /^[^./]/ }, (args) => {
+      if (args.kind === "entry-point") return undefined;
+      const url = urls[args.path];
+      if (url) return { path: url, external: true };
+      if (peerPackages.some((name) => args.path === name || args.path.startsWith(`${name}/`))) {
+        return { errors: [{ text: `${args.path}: no URL for this peer import. Add it to peerUrls() in scripts/build.mjs.` }] };
+      }
+      return undefined;
+    });
+  },
+};
 
 const buildOptions = {
   bundle: true,
@@ -62,7 +83,7 @@ async function buildJavaScript() {
     ...buildOptions,
     entryPoints: [path.join(rootDir, "src/gui/index.js")],
     outfile: path.join(distDir, guiJsName),
-    external: peerExternals,
+    plugins: [peerUrlPlugin],
   });
 
   await esbuild.build({
@@ -110,19 +131,11 @@ function peerVersion(name) {
 }
 
 async function writeFullImportMap() {
-  const versions = Object.fromEntries(
-    peerPackages.map((name) => [name, peerVersion(name)]),
-  );
-
   const importMap = {
     imports: {
       "@aeco-dev/gui": `./${guiJsName}`,
       "@aeco-dev/layout": `./${layoutJsName}`,
-      "chart.js/auto": `https://cdn.jsdelivr.net/npm/chart.js@${versions["chart.js"]}/auto/+esm`,
-      "ag-grid-community": `https://cdn.jsdelivr.net/npm/ag-grid-community@${versions["ag-grid-community"]}/dist/package/main.esm.mjs`,
-      "jsgantt-improved": `https://cdn.jsdelivr.net/npm/jsgantt-improved@${versions["jsgantt-improved"]}/+esm`,
-      showdown: `https://cdn.jsdelivr.net/npm/showdown@${versions.showdown}/+esm`,
-      "@highlightjs/cdn-assets/es/highlight.min.js": `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@${versions["@highlightjs/cdn-assets"]}/es/highlight.min.js`,
+      ...peerUrls(),
     },
   };
 
@@ -191,17 +204,12 @@ async function verifyDist() {
     throw new Error("The layout bundle must not reference peer dependencies.");
   }
 
-  const requiredPeerImports = [
-    "chart.js/auto",
-    "ag-grid-community",
-    "jsgantt-improved",
-    "showdown",
-    "@highlightjs/cdn-assets/es/highlight.min.js",
-  ];
-
-  for (const specifier of requiredPeerImports) {
-    if (!guiJs.includes(specifier)) {
-      throw new Error(`dist/${guiJsName} is missing external import: ${specifier}`);
+  for (const [specifier, url] of Object.entries(peerUrls())) {
+    if (!guiJs.includes(url)) {
+      throw new Error(`dist/${guiJsName} is missing the URL import for ${specifier}: ${url}`);
+    }
+    if (guiJs.includes(`"${specifier}"`)) {
+      throw new Error(`dist/${guiJsName} still imports the bare specifier "${specifier}".`);
     }
   }
 

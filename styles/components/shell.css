@@ -70,3 +70,176 @@
   margin: 0.15rem 0 0.25rem;
   padding: 0 0.35rem;
 }
+
+/* NavRail: vertical app navigation that collapses to an icon strip.
+   --dui-navrail-width and --dui-navrail-collapsed-width size the two states. */
+.NavRail {
+  --dui-navrail-width: 208px;
+  --dui-navrail-collapsed-width: 48px;
+  background: var(--dui-surface-bg);
+  border-right: 1px solid var(--dui-color-border);
+  box-sizing: border-box;
+  color: var(--dui-color-text);
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  font-family: var(--dui-font-ui);
+  height: 100%;
+  min-height: 0;
+  transition: width var(--dui-transition-medium);
+  width: var(--dui-navrail-width);
+}
+
+.NavRail.is-collapsed {
+  width: var(--dui-navrail-collapsed-width);
+}
+
+.NavRail-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px 6px;
+}
+
+.NavRail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.NavRail-heading {
+  color: var(--dui-color-text-subtle);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  padding: 4px 8px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.NavRail.is-collapsed .NavRail-heading {
+  border-top: 1px solid var(--dui-color-separator);
+  height: 0;
+  margin: 3px 6px;
+  padding: 0;
+}
+
+.NavRail.is-collapsed .NavRail-section:first-child > .NavRail-heading {
+  display: none;
+}
+
+.NavRail-item,
+.NavRail-toggle {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dui-radius);
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 13px;
+  gap: 10px;
+  min-height: 32px;
+  padding: 4px 8px;
+  text-align: left;
+  width: 100%;
+}
+
+.NavRail-item:hover,
+.NavRail-toggle:hover {
+  background: var(--dui-color-surface-hover);
+  color: var(--dui-color-text-hover);
+}
+
+.NavRail-item:focus-visible,
+.NavRail-toggle:focus-visible {
+  box-shadow: var(--dui-focus-ring);
+  outline: none;
+}
+
+.NavRail-item:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.NavRail-item.is-selected {
+  background: var(--dui-color-accent-soft);
+  color: var(--dui-color-text-hover);
+  font-weight: 700;
+}
+
+.NavRail-item.is-selected .NavRail-icon {
+  color: var(--dui-color-accent);
+}
+
+.NavRail-icon {
+  align-items: center;
+  color: var(--dui-color-text-muted);
+  display: inline-flex;
+  flex: 0 0 20px;
+  height: 20px;
+  justify-content: center;
+  width: 20px;
+}
+
+.NavRail-icon > .Icon {
+  font-size: 20px;
+}
+
+.NavRail-icon > svg {
+  height: 18px;
+  width: 18px;
+}
+
+.NavRail-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.NavRail-badge {
+  background: var(--dui-color-surface-raised);
+  border-radius: 999px;
+  color: var(--dui-color-text);
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 6px;
+}
+
+.NavRail-badge[hidden],
+.NavRail-toggle[hidden] {
+  display: none;
+}
+
+.NavRail.is-collapsed .NavRail-label,
+.NavRail.is-collapsed .NavRail-badge {
+  display: none;
+}
+
+.NavRail.is-collapsed .NavRail-item,
+.NavRail.is-collapsed .NavRail-toggle {
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.NavRail-toggle {
+  border-radius: 0;
+  border-top: 1px solid var(--dui-color-separator);
+  color: var(--dui-color-text-muted);
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
