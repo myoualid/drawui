@@ -32,6 +32,7 @@ test('each factory returns a DOM element', () => {
     propertyGrid: propertyGrid(), summaryCard: summaryCard('home'), statusBar: statusBar(), tree: tree({ id: String, label: String, children: () => [] }),
     drillList: drillList({ id: String, label: String, children: () => [], title: String }), workspace: workspace(),
     toolbar: toolbar({}), menu: menu(), tile: tile('Shaded', el('span')),
+    schedule: gui.schedule(), costs: gui.costs(), loads: gui.loads(), cashFlowChart: gui.cashFlowChart(null),
   };
   for (const [name, element] of Object.entries(made)) assert.ok(element instanceof HTMLElement, name);
   const factories = Object.keys(gui).filter((name) => !['el', 'isTyping', 'shortcuts', 'fileDrop', 'readDrop', 'popover'].includes(name));
@@ -352,10 +353,60 @@ test('the styles name no class that the sources do not make', () => {
     return new RegExp(`\\b${name}\\b`).test(sources) || sources.includes(`${first}-\${`) || (rest.length > 0 && sources.includes(`}-${rest.join('-')}`) && sources.includes(`'${first}'`));
   };
   const classes = new Set();
-  for (const file of ['components.css', 'structure.css', 'rules.css']) {
+  for (const file of ['components.css', 'structure.css', 'rules.css', 'review.css']) {
     const css = readFileSync(`styles/${file}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, name] of css.matchAll(/\.([A-Za-z][\w-]*)/g)) classes.add(name);
   }
   const unknown = [...classes].filter((name) => !forPages.includes(name) && !made(name));
   assert.deepEqual(unknown, []);
+});
+
+test('the schedule draws groups, tasks and milestones; a group closes; a task selects', () => {
+  const selected = [];
+  const tasks = [{
+    key: 'shell', name: 'Shell', code: 'A', start: '2027-03-01', finish: '2027-03-18', children: [
+      { key: 'slab', name: 'Pour the slab', code: 'A.1', start: '2027-03-01', finish: '2027-03-03', duration: 3, float: 0, critical: true, completion: 1 },
+      { key: 'walls', name: 'Build the walls', code: 'A.2', start: '2027-03-08', finish: '2027-03-18', duration: 8, float: 0, completion: 0.15, amount: '2,200' },
+      { key: 'done', name: 'Shell done', start: '2027-03-18', finish: '2027-03-18', milestone: true },
+    ],
+  }];
+  const sheet = gui.schedule(tasks, { title: 'Programme', today: '2027-03-10', onSelect: (key) => selected.push(key) });
+  assert.equal(sheet.querySelectorAll('.Review-group').length, 2);
+  assert.equal(sheet.querySelectorAll('.Review-task').length, 3);
+  assert.equal(sheet.querySelectorAll('.Review-bar.critical.done').length, 1);
+  assert.equal(sheet.querySelectorAll('.Review-diamond').length, 1);
+  assert.ok(sheet.querySelector('.Review-today'));
+  click(sheet.querySelector('[data-key="walls"]'));
+  assert.deepEqual(selected, ['walls']);
+  sheet.update(undefined, { selected: 'walls', linked: new Set(['slab']) });
+  assert.ok(sheet.querySelector('[data-key="walls"]').classList.contains('is-selected'));
+  assert.ok(sheet.querySelector('[data-key="slab"]').classList.contains('is-linked'));
+  assert.ok(sheet.querySelector('[data-key="done"]').classList.contains('is-other'));
+  click(sheet.querySelectorAll('.Review-group .Review-label')[1]);
+  assert.equal(sheet.querySelectorAll('.Review-task').length, 0);
+});
+
+test('the cost plan shows its lines in columns, opens a line, and adds the total', () => {
+  const lines = [{ key: 'c1', code: '1', name: 'Shell', amounts: { budget: 4120 }, children: [
+    { key: 'c11', code: '1.1', name: 'Slab concrete', amounts: { budget: 1920 }, tags: ['task'] },
+  ] }];
+  const sheet = gui.costs(lines, { columns: [{ id: 'budget', title: 'Budget' }], total: { name: 'Total', amounts: { budget: 4120 } } });
+  assert.deepEqual([...sheet.querySelectorAll('.Review-cost-row')].map((row) => row.lastElementChild.textContent), ['Budget', '4,120', '1,920', '4,120']);
+  click(sheet.querySelector('.Review-cost-row.branch .Review-twist'));
+  assert.equal(sheet.querySelectorAll('.Review-cost-row').length, 3);
+});
+
+test('the loads draw one bar for each week with a load', () => {
+  const sheet = gui.loads([{ title: 'Labour', rows: [{ key: 'r1', name: 'Operatives', load: [2, 0, 4], unit: 'h' }] }], { weeks: ['2027-03-01', '2027-03-08', '2027-03-15'] });
+  assert.equal(sheet.querySelectorAll('.Review-res').length, 1);
+  assert.equal(sheet.querySelectorAll('.Review-load .bar').length, 2);
+});
+
+test('the cash flow chart draws a bar for each month and the cumulative line', () => {
+  const chart = gui.cashFlowChart({ currency: '£', total: 300, rows: [
+    { key: '2027-03', label: 'Mar 27', works: 100, contingency: 0, total: 100, cumulative: 100 },
+    { key: '2027-04', label: 'Apr 27', works: 200, contingency: 0, total: 200, cumulative: 300 },
+  ] }, { width: 600, height: 300 });
+  assert.equal(chart.querySelectorAll('rect[fill]').length, 1 + 2 + 1);
+  assert.ok(chart.querySelector('polyline'));
 });

@@ -1,0 +1,277 @@
+/* This file was generated with the assistance of an AI coding tool. */
+/*
+ * The schedule, the cost plan, the resource loads and the charts (schedule.ts,
+ * costs.ts, loads.ts, charts.ts). Ported from the project review of
+ * Construction Protocol (review.css), on the tokens of the library.
+ */
+
+.Review-scroll {
+  --review-label: 260px;
+  --review-when: 64px;
+  --review-ink: var(--dui-color-text);
+  --review-dim: var(--dui-color-text-muted);
+  --review-line: var(--dui-color-border);
+  --review-row: var(--dui-color-surface-selected);
+  --review-solid: var(--dui-color-surface);
+  --review-solid-group: var(--dui-color-surface-raised);
+  --review-solid-hi: var(--dui-color-surface-hover);
+  --review-hi: var(--dui-color-accent);
+  --review-hi-soft: var(--dui-color-accent-soft);
+  --review-ok: var(--dui-color-success, #39b54a);
+  --review-bad: var(--dui-color-danger, #d4785a);
+  --review-faint: color-mix(in srgb, var(--dui-color-text) 6%, transparent);
+  position: relative;
+  overflow: auto;
+  height: 100%;
+  min-height: 0;
+  color: var(--review-ink);
+  font-size: var(--dui-font-size-sm);
+}
+
+.Review-scroll:has(> .Review-sheet.is-dated) { --review-label: 640px; }
+.Review-empty { padding: 16px; color: var(--review-dim); }
+.Review-scroll code { font-family: var(--dui-font-mono); color: var(--review-dim); }
+
+/* Linked highlighting: the selection, its links; the rest dims. */
+.Review-scroll.has-selection .is-other { opacity: 0.32; }
+.Review-scroll.has-selection .is-other:hover { opacity: 0.7; }
+.Review-scroll .is-selected { background: var(--review-hi-soft) !important; box-shadow: inset 3px 0 0 var(--review-hi); }
+.Review-scroll .is-linked { background: color-mix(in srgb, var(--review-hi) 8%, transparent) !important; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--review-hi) 55%, transparent); }
+
+/* Time sheet (schedule, resources) */
+
+.Review-sheet { position: relative; min-width: 100%; overflow-x: clip; }
+
+.Review-row {
+  display: flex;
+  min-height: 30px;
+  border-bottom: 1px solid var(--review-faint);
+  position: relative;
+  z-index: 1;
+}
+
+.Review-row:hover { background: var(--review-row); }
+
+.Review-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: var(--review-label);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3px 10px;
+  background: var(--review-solid);
+  border-right: 1px solid var(--review-line);
+  cursor: pointer;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.Review-label > span:not(.Review-name),
+.Review-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Review-label small { color: var(--review-dim); font-size: var(--dui-font-size-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.Review-sheet.is-dated .Review-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 2px 4px;
+}
+
+.Review-name { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; min-width: 0; }
+.Review-line { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.Review-title { flex: 1 1 auto; min-width: 0; }
+.Review-line code { flex: none; }
+
+.Review-when {
+  flex: 0 0 var(--review-when);
+  width: var(--review-when);
+  text-align: right;
+  font-size: 11px;
+  color: var(--review-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.Review-row.is-selected .Review-label,
+.Review-row.is-linked .Review-label { background: var(--review-solid-hi); }
+
+.Review-track { position: relative; flex: none; cursor: pointer; }
+
+.Review-axis {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  min-height: 38px;
+  background: var(--review-solid);
+  border-bottom: 1px solid var(--review-line);
+}
+
+.Review-months span,
+.Review-weeks span { position: absolute; white-space: nowrap; color: var(--review-dim); }
+.Review-months span { top: 4px; padding-left: 4px; font-weight: 600; color: var(--review-ink); border-left: 1px solid var(--review-line); }
+.Review-weeks span { top: 21px; font-size: var(--dui-font-size-xs); padding-left: 3px; border-left: 1px solid var(--review-faint); }
+
+.Review-today,
+.Review-grid em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  /* status date: a red dropline in the header and through the rows */
+  background: #e0453a;
+}
+
+.Review-grid { position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: 0; }
+.Review-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--review-faint); }
+.Review-grid em { opacity: 0.9; }
+
+/* links between the tasks */
+svg.Review-links { position: absolute; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+svg.Review-links path { fill: none; stroke: color-mix(in srgb, var(--review-ink) 55%, transparent); stroke-width: 1; }
+svg.Review-links path.tip { fill: color-mix(in srgb, var(--review-ink) 75%, transparent); stroke: none; }
+
+.Review-group { background: var(--review-faint); min-height: 26px; }
+.Review-group .Review-label { background: var(--review-solid-group); }
+.Review-group .Review-title { font-weight: 650; }
+
+.Review-summary {
+  position: absolute;
+  top: 9px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--review-ink) 25%, transparent);
+  overflow: hidden;
+}
+
+.Review-summary b { display: block; height: 100%; background: color-mix(in srgb, var(--review-ink) 60%, transparent); }
+
+.Review-base {
+  position: absolute;
+  top: 21px;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--review-ink) 32%, transparent);
+}
+
+.Review-bar {
+  position: absolute;
+  top: 6px;
+  height: 13px;
+  border-radius: 3px;
+  background: #5f88b8;
+  overflow: hidden;
+}
+
+.Review-bar b { display: block; height: 100%; background: rgba(255, 255, 255, 0.35); }
+/* Critical is also a pattern, not only a colour. */
+.Review-bar.critical { background: #c9603f repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 6px); }
+.Review-bar.late { box-shadow: 0 0 0 1px var(--review-bad); }
+.Review-bar.done { background: #4f8b5c; }
+
+.Review-bar-label {
+  position: absolute;
+  top: 6px;
+  font-size: var(--dui-font-size-xs);
+  color: var(--review-dim);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.Review-diamond {
+  position: absolute;
+  top: 7px;
+  width: 11px;
+  height: 11px;
+  margin-left: -6px;
+  box-sizing: border-box;
+  transform: rotate(45deg);
+  background: var(--review-hi);
+}
+
+.Review-diamond.done { background: #4f8b5c; }
+.Review-mile { font-style: normal; font-size: 9px; color: var(--review-hi); }
+.Review-task.is-milestone .Review-title { font-style: italic; }
+
+.Review-col { flex: none; font-size: 11px; color: var(--review-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Review-col.is-wbs { width: 118px; }
+.Review-col.is-duration { width: 66px; text-align: right; }
+.Review-col.is-duration.is-mile { text-align: right; }
+.Review-col.is-float { width: 40px; text-align: right; }
+.Review-col.is-float.is-critical { color: var(--review-bad); font-weight: 600; }
+.Review-col.is-progress { width: 74px; display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+.Review-col.is-progress i { flex: 1; height: 5px; border-radius: 3px; background: var(--review-faint); overflow: hidden; }
+.Review-col.is-progress b { display: block; height: 100%; background: var(--review-ok); }
+.Review-col.is-progress.is-done,
+.Review-col.is-progress.is-text.is-done { color: var(--review-ok); }
+.Review-col.is-progress.is-text { font-size: 10.5px; }
+
+.Review-colhead { cursor: default; }
+.Review-colhead .Review-title,
+.Review-colhead .Review-col,
+.Review-colhead .Review-when { font-size: 10.5px; font-weight: 600; color: var(--review-dim); text-transform: uppercase; letter-spacing: 0.03em; }
+.Review-colhead .Review-title { padding-left: 6px; }
+
+.Review-twist { display: inline-block; width: 16px; font-style: normal; color: var(--review-dim); }
+
+/* Resource loads */
+.Review-res { min-height: 34px; }
+.Review-load { display: block; margin-top: 4px; }
+.Review-load .bar { fill: color-mix(in srgb, var(--review-hi) 55%, transparent); }
+.Review-load .site { fill: var(--review-faint); }
+.Review-res.is-selected .Review-load .bar,
+.Review-res.is-linked .Review-load .bar { fill: var(--review-hi); }
+
+/* Cost plan */
+.Review-cost { min-width: 820px; }
+
+.Review-cost-row {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--review-faint);
+  cursor: pointer;
+}
+
+.Review-cost-row:hover { background: var(--review-row); }
+.Review-cost-row > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Review-cost-row > span:not(:first-child):not(.Review-meter) { text-align: right; font-variant-numeric: tabular-nums; }
+
+.Review-cost-row.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--review-solid);
+  color: var(--review-dim);
+  font-size: 10.5px;
+  cursor: default;
+  border-bottom: 1px solid var(--review-line);
+}
+
+.Review-cost-row.branch > span:first-child { font-weight: 600; }
+.Review-cost-row.total { font-weight: 650; border-top: 1px solid var(--review-line); cursor: default; }
+.Review-cost-row.over > span:first-child { color: var(--review-bad); }
+.Review-cost-row .neg { color: var(--review-bad); }
+.Review-cost-row .pos { color: var(--review-ok); }
+
+.Review-tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--review-faint);
+  color: var(--review-dim);
+  font-size: 9.5px;
+}
+
+.Review-meter { position: relative; height: 8px; border-radius: 4px; background: var(--review-faint); overflow: hidden; }
+.Review-meter i { position: absolute; left: 0; top: 0; bottom: 0; }
+.Review-meter .committed { background: color-mix(in srgb, var(--review-hi) 30%, transparent); }
+.Review-meter .spent { background: var(--review-ok); }
+.Review-meter .overrun { right: 0; width: 4px; left: auto; background: var(--review-bad); }
+
+/* Charts */
+.Review-chart { width: 100%; min-height: 120px; }
+.Review-chart > svg { display: block; }

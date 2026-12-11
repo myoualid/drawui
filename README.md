@@ -64,6 +64,10 @@ The package has no dependency.
 | `menu( ...children )`, `tile( label, preview, onClick )` | a `div`, a `button` | The choices that a toolbar button opens, and a choice with a picture |
 | `tree( options )` | a `div` with `setData()`, `refresh()`, `select()`, `expanded` | A hierarchy that opens in place |
 | `drillList( options )` | a `div` with `setData()`, `refresh()`, `select()`, `open()`, `current` | A hierarchy, one level at a time |
+| `schedule( tasks, { title, today, links, showLinks, zoom, selected, linked, onSelect } )` | a `div` with `update()` | A task list with its columns and a Gantt chart. A task with `children` is a group that opens and closes |
+| `costs( lines, { columns, money, total, meter, selected, linked, onSelect } )` | a `div` with `update()` | A cost plan: a tree of cost lines with their amounts in columns |
+| `loads( sections, { weeks, today, zoom, selected, linked, onSelect } )` | a `div` with `update()` | The load of each resource, week by week, on the time axis of the schedule |
+| `cashFlowChart( data, { width, height, theme, part } )` | a `div` with `update()` | The cost of each month as bars and the cumulative cost as a line |
 | `workspace( { left, right, bottom, compactPanel } )` | a `div` with `ribbon`, `viewport`, `footer`, `addPanel()`… | The frame of an application |
 | `shortcuts( { 'ctrl+z': undo } )` | the function that stops | Keyboard shortcuts, not while the user types |
 | `fileDrop( target, onDrop, types )` | the function that stops | The files and folders that the user drops on `target` |
