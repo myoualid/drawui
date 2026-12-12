@@ -24,7 +24,7 @@ description: Use when building a page or a Bonsai Web panel with @aeco-dev/gui. 
 - Arrangement: `row`, `column`. For a label above a control use `field`; for a checkbox with its label use `labeled`.
 - Input: `button`, `iconButton`, `checkbox`, `switchInput`, `textInput`, `searchInput`, `numberInput` (read `valueAsNumber`), `colorInput`, `dropdown`.
 - Groups: `section` closes and opens, `tabs` shows one content at a time, `dialog` floats over the page.
-- Data: `list` with `listItem`, `propertyGrid` for names and values, `summaryCard`, `tree` or `drillList` for a hierarchy.
+- Data: `spreadsheet` for rows in columns (sort, edit, keys), `list` with `listItem`, `propertyGrid` for names and values, `summaryCard`, `tree` or `drillList` for a hierarchy.
 - Planning and cost: `schedule` (Gantt chart), `costs` (cost plan), `loads` (resource loads), `cashFlowChart`. Each one takes plain rows and `selected`, `linked` and `onSelect`, so that a selection in one lights up the others.
 - Toolbars: `toolbar( { vertical } )` for icon buttons over a viewport or at the side of a page. For the menu of a button, add `menu()` after the button and join the two with `popover`. Use `tile` for a choice with a picture.
 - Application frame: `workspace()`, then `ribbon.addTab`, `ribbon.addGroup` and `addPanel`.

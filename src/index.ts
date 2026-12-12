@@ -27,5 +27,7 @@ export { costs } from './costs.js';
 export type { CostColumn, CostLine, CostOptions, CostSheet } from './costs.js';
 export { loads } from './loads.js';
 export type { LoadOptions, LoadRow, LoadSection, LoadSheet } from './loads.js';
+export { spreadsheet } from './sheet.js';
+export type { SheetColumn, SheetOptions, Spreadsheet } from './sheet.js';
 export { cashFlowChart } from './charts.js';
 export type { CashFlow, CashFlowMonth, CashFlowOptions, ChartTheme } from './charts.js';

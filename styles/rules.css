@@ -10,8 +10,7 @@ button,
 input,
 select,
 textarea {
-  backdrop-filter: var(--dui-surface-blur);
-  background: var(--dui-surface-control-bg);
+  background: var(--dui-color-control);
   border: 1px solid var(--dui-color-border);
   border-radius: var(--dui-radius);
   color: var(--dui-color-text);
@@ -46,7 +45,7 @@ button:hover,
 input:hover,
 textarea:hover,
 select:hover {
-  background: var(--dui-color-control-hover);
+  background: var(--dui-color-surface-hover);
   border-color: var(--dui-color-border-strong);
 }
 
@@ -54,9 +53,9 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  background: var(--dui-surface-control-bg);
-  border-color: var(--dui-color-focus);
-  box-shadow: var(--dui-focus-ring);
+  background: var(--dui-color-control);
+  border-color: var(--dui-color-border-strong);
+  box-shadow: 0 0 0 3px var(--dui-color-accent-soft);
 }
 
 button:active {
@@ -80,7 +79,7 @@ button:disabled {
 
 ::-webkit-scrollbar-thumb {
   background: var(--dui-scroll-handle);
-  border-radius: 3px;
+  border-radius: var(--dui-radius);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -102,7 +101,7 @@ p,
 span {
   font-size: var(--dui-font-size-md);
   font-weight: 400;
-  line-height: var(--dui-line-height);
+  line-height: 1.5;
 }
 
 small {
@@ -123,12 +122,12 @@ h6 {
   margin: 0;
 }
 
-h1 { font-size: var(--dui-font-size-h1); font-weight: 650; }
-h2 { font-size: var(--dui-font-size-h2); font-weight: 600; }
-h3 { font-size: var(--dui-font-size-h3); font-weight: 600; }
-h4 { font-size: var(--dui-font-size-h4); font-weight: 600; }
-h5 { font-size: var(--dui-font-size-h5); font-weight: 600; }
-h6 { font-size: var(--dui-font-size-h6); font-weight: 600; }
+h1 { font-size: 1.375rem; font-weight: 650; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: var(--dui-font-size-xl); font-weight: 600; }
+h4 { font-size: var(--dui-font-size-lg); font-weight: 600; }
+h5 { font-size: var(--dui-font-size-md); font-weight: 600; }
+h6 { font-size: var(--dui-font-size-sm); font-weight: 600; }
 
 /* `element.hidden = true` hides an element whatever its display is. */
 [hidden] {

@@ -1,7 +1,7 @@
 // The frame of an application: a ribbon on top, a viewport in the middle,
 // docks for panels on its left, right and bottom, and a footer. On a small
-// screen it is one panel beside or above the viewport, and the ribbon is a
-// bar along the bottom.
+// screen the viewport fills it, the ribbon is a bar along the bottom, and the
+// bar opens either one panel or the tray of the ribbon, never both.
 
 import { iconButton, text } from './controls.js';
 import { el, icon, layoutChanged, onDrag } from './dom.js';
@@ -91,7 +91,7 @@ export interface Workspace extends HTMLDivElement {
 export function workspace(options: WorkspaceOptions = {}): Workspace {
   const size: Record<Dock, number> = { left: options.left ?? 320, right: options.right ?? 340, bottom: options.bottom ?? 260 };
   const open: Record<Dock, boolean> = { left: false, right: false, bottom: false };
-  const compact = { on: false, portrait: false, open: true, ribbon: false, active: null as Panel | null, picked: false, ratio: { landscape: 0.4, portrait: 0.45 } };
+  const compact = { on: false, portrait: false, open: false, ribbon: false, active: null as Panel | null, picked: false, ratio: { landscape: 0.4, portrait: 0.45 } };
   const panels: Panel[] = [];
   const cleanups: Array<() => void> = [];
 
@@ -104,7 +104,7 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
   const toggles = each((dock) => iconButton(`${dock}_panel_open`, `Show or hide the ${dock} panels (${DOCK_KEYS[dock]})`, () => root.toggle(dock)));
   for (const dock of DOCKS) toggles[dock].dataset.dock = dock;
   const compactToggle = iconButton('vertical_split', 'Show or hide the panels', () => root.toggle('left'));
-  compactToggle.classList.add('LayoutToggle-compact', 'LayoutToggle-panels');
+  compactToggle.classList.add('LayoutToggle-compact');
   const compactTabs = el('div', { class: 'WorkspaceTabs TabView-tabs', role: 'tablist' });
   const compactResizers = { landscape: el('div', { class: 'Resizer Resizer-right Resizer-compact' }), portrait: el('div', { class: 'Resizer Resizer-bottom Resizer-compact' }) };
   const strip = tabs([], (id) => {
@@ -150,6 +150,10 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
   const setTray = (on: boolean): void => {
     compact.ribbon = on && compact.on;
     root.classList.toggle('is-ribbon-open', compact.ribbon);
+    if (compact.ribbon && compact.open) {
+      compact.open = false;
+      apply();
+    }
   };
   // the tray closes at a click on one of its buttons, and at a click outside the ribbon
   bar.addEventListener('click', (event) => {
@@ -179,7 +183,6 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
       gridTemplateColumns: `${side('left')} ${gap(open.left)} minmax(min(280px, 34%), 1fr) ${gap(open.right)} ${side('right')}`,
       gridTemplateRows: `var(--dui-ribbon-height) minmax(0, 1fr) ${gap(open.bottom)} ${open.bottom ? size.bottom : 0}px var(--dui-footer-height)`,
     });
-    root.classList.remove('is-workspace-hidden');
     compactTabs.hidden = compactResizers.landscape.hidden = compactResizers.portrait.hidden = true;
     for (const dock of DOCKS) {
       regions[dock].hidden = resizers[dock].hidden = !open[dock];
@@ -187,28 +190,27 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
     }
   };
 
-  // One panel beside the viewport (landscape) or above it (portrait), a tab
-  // for each panel, and the ribbon as a bar along the bottom.
+  // One panel beside the viewport (landscape) or under it (portrait, in reach
+  // of the thumb), a tab for each panel, and the ribbon as a bar along the bottom.
   const applyCompact = (): void => {
     const shown = panels.filter((panel) => !panel.hidden);
     if (!compact.active || compact.active.hidden) compact.active = shown.find((panel) => panel.dataset.panel === options.compactPanel) ?? shown[0] ?? null;
     const active = compact.active;
     const on = compact.open && Boolean(active);
-    const barHeight = compact.open ? COMPACT_BAR : 0;
+    if (on) setTray(false);
     const gap = on ? COMPACT_RESIZER : 0;
-    const room = compact.portrait ? root.clientHeight - barHeight : root.clientWidth;
+    const room = compact.portrait ? root.clientHeight - COMPACT_BAR : root.clientWidth;
     const ratio = compact.ratio[compact.portrait ? 'portrait' : 'landscape'];
     const extent = on ? Math.round(Math.max(Math.min(MIN_SIZE, room * 0.25), Math.min(room * ratio, room * 0.75))) : 0;
     Object.assign(root.style, compact.portrait ? {
       gridTemplateColumns: 'minmax(0, 1fr)',
-      gridTemplateRows: `auto ${extent}px ${gap}px minmax(0, 1fr) ${barHeight}px`,
-      gridTemplateAreas: '"tabs" "workspace" "resizer" "viewport" "bar"',
+      gridTemplateRows: `minmax(0, 1fr) ${gap}px auto ${extent}px ${COMPACT_BAR}px`,
+      gridTemplateAreas: '"viewport" "resizer" "tabs" "workspace" "bar"',
     } : {
       gridTemplateColumns: `minmax(0, 1fr) ${gap}px ${extent}px`,
-      gridTemplateRows: `auto minmax(0, 1fr) ${barHeight}px`,
+      gridTemplateRows: `auto minmax(0, 1fr) ${COMPACT_BAR}px`,
       gridTemplateAreas: '"viewport resizer tabs" "viewport resizer workspace" "bar bar bar"',
     });
-    root.classList.toggle('is-workspace-hidden', !compact.open);
     compactTabs.hidden = !on;
     compactResizers.portrait.hidden = !on || !compact.portrait;
     compactResizers.landscape.hidden = !on || compact.portrait;
@@ -244,7 +246,7 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
     root.classList.toggle('is-compact', on);
     root.classList.toggle('is-portrait', on && portrait);
     root.classList.toggle('is-landscape', on && !portrait);
-    compactToggle.replaceChildren(icon(portrait ? 'horizontal_split' : 'vertical_split'));
+    compactToggle.replaceChildren(icon(portrait ? 'horizontal_split' : 'vertical_split'), text('Panels'));
     if (!on) setTray(false);
     apply();
   };
@@ -276,7 +278,7 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
   for (const kind of ['landscape', 'portrait'] as const) {
     resize(compactResizers[kind], () => compact.ratio[kind], (from, dx, dy) => {
       const room = kind === 'portrait' ? root.clientHeight - COMPACT_BAR : root.clientWidth;
-      compact.ratio[kind] = Math.max(0.2, Math.min(0.8, from + (kind === 'portrait' ? dy : -dx) / room));
+      compact.ratio[kind] = Math.max(0.2, Math.min(0.8, from - (kind === 'portrait' ? dy : dx) / room));
     }, () => root.toggle('left'));
   }
 

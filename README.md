@@ -58,6 +58,7 @@ The package has no dependency.
 | `dialog( { title, icon, width, onToggle }, ...children )` | a `dialog` with `body`, `setTitle()`, `toggle()` | A window over the page that does not block it |
 | `list( ...items )`, `listItem( { label, icon, checked, onToggle, actions } )` | a `div`, a `label` | A list of items with a checkbox and buttons |
 | `propertyGrid( rows, { title, emptyText } )` | a `div` with `setRows()` | Names and values in two columns |
+| `spreadsheet( rows, { columns, key, numbers, selected, rowClass, group, groupsClosed, checks, empty, onSelect, onEdit, onCheck } )` | a `div` with `update()`, `rows()`, `checked()` and `check()` | A table of rows: a header that sorts, row numbers, groups that close and open, check boxes for an action on many rows, the arrow keys, and cells that the user edits (text, a number or a choice) |
 | `summaryCard( icon, title, subtitle )` | a `div` with `set()` | What the rows under it are about |
 | `statusBar()` | a `div` with `show()`, `settle()` | A message with a progress bar |
 | `toolbar( { vertical, label }, ...children )` | a `div` | Icon buttons in one frame, in a row or in a column |

@@ -33,6 +33,7 @@ test('each factory returns a DOM element', () => {
     drillList: drillList({ id: String, label: String, children: () => [], title: String }), workspace: workspace(),
     toolbar: toolbar({}), menu: menu(), tile: tile('Shaded', el('span')),
     schedule: gui.schedule(), costs: gui.costs(), loads: gui.loads(), cashFlowChart: gui.cashFlowChart(null),
+    spreadsheet: gui.spreadsheet([], { columns: [] }),
   };
   for (const [name, element] of Object.entries(made)) assert.ok(element instanceof HTMLElement, name);
   const factories = Object.keys(gui).filter((name) => !['el', 'isTyping', 'shortcuts', 'fileDrop', 'readDrop', 'popover'].includes(name));
@@ -394,6 +395,108 @@ test('the cost plan shows its lines in columns, opens a line, and adds the total
   assert.deepEqual([...sheet.querySelectorAll('.Review-cost-row')].map((row) => row.lastElementChild.textContent), ['Budget', '4,120', '1,920', '4,120']);
   click(sheet.querySelector('.Review-cost-row.branch .Review-twist'));
   assert.equal(sheet.querySelectorAll('.Review-cost-row').length, 3);
+});
+
+test('a spreadsheet numbers its rows, sorts by a header, selects a row and reports an edit', () => {
+  const selected = [];
+  const edits = [];
+  const sheet = gui.spreadsheet([{ id: 'a', name: 'Wall', depth: 50 }, { id: 'b', name: 'Beam', depth: 120 }], {
+    columns: [{ key: 'name', title: 'Name', edit: 'text' }, { key: 'depth', title: 'Depth', edit: 'number' }, { key: 'state', title: 'State', value: () => 'new', edit: { new: 'New', done: 'Done' } }],
+    onSelect: (key) => selected.push(key),
+    onEdit: (key, column, value) => edits.push([key, column, value]),
+  });
+  document.body.append(sheet);
+  const names = () => [...sheet.querySelectorAll('tbody tr')].map((row) => [...row.children].slice(0, 2).map((td) => td.textContent).join(' '));
+  assert.deepEqual(names(), ['1 Wall', '2 Beam']);
+  click(sheet.querySelectorAll('th')[1]);
+  assert.deepEqual(names(), ['1 Beam', '2 Wall'], 'up');
+  click(sheet.querySelectorAll('th')[1]);
+  assert.deepEqual(names(), ['1 Wall', '2 Beam'], 'down');
+  assert.deepEqual(sheet.rows().map((row) => row.id), ['a', 'b']);
+
+  click(sheet.querySelectorAll('tbody td')[1]);
+  assert.deepEqual(selected, ['a']);
+  sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  assert.deepEqual(selected, ['a', 'b']);
+  assert.equal(sheet.querySelector('.is-active').textContent, 'Beam');
+
+  sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  const input = sheet.querySelector('.Sheet-edit');
+  input.value = 'Steel beam';
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.deepEqual(edits, [['b', 'name', 'Steel beam']]);
+
+  sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  const number = sheet.querySelector('.Sheet-edit');
+  number.value = '80';
+  number.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(edits.length, 1, 'Escape drops the edit');
+
+  // a click, a redraw by the page, then the double click: the active cell edits
+  click(sheet.querySelectorAll('tbody td')[1]);
+  sheet.update(undefined, { selected: 'a' });
+  sheet.querySelector('.is-active').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  assert.ok(sheet.querySelector('.Sheet-edit'), 'a double click edits');
+  sheet.querySelector('.Sheet-edit').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+  sheet.update([], { empty: 'No clash.' });
+  assert.equal(sheet.querySelector('.Sheet-empty').textContent, 'No clash.');
+  sheet.remove();
+});
+
+test('a spreadsheet groups its rows under a header that closes and opens', () => {
+  const sheet = gui.spreadsheet([{ id: 'a', kind: 'Pipe' }, { id: 'b', kind: 'Duct' }, { id: 'c', kind: 'Pipe' }], {
+    columns: [{ key: 'id', title: 'Id' }],
+    group: (row) => `${row.kind}s`,
+  });
+  const lines = () => [...sheet.querySelectorAll('tbody tr')].map((row) => row.textContent);
+  assert.deepEqual(lines(), ['▾Ducts1', '1b', '▾Pipes2', '2a', '3c']);
+  click(sheet.querySelectorAll('.Sheet-group')[1]);
+  assert.deepEqual(lines(), ['▾Ducts1', '1b', '▸Pipes2']);
+  assert.deepEqual(sheet.rows().map((row) => row.id), ['b'], 'the rows that show');
+});
+
+test('a spreadsheet draws many rows in pages, with the selected row in them', () => {
+  const rows = Array.from({ length: 7 }, (_, i) => ({ id: `r${i}` }));
+  const sheet = gui.spreadsheet(rows, { columns: [{ key: 'id', title: 'Id' }], limit: 3 });
+  const drawn = () => sheet.querySelectorAll('.Sheet-row').length;
+  assert.equal(drawn(), 3);
+  assert.equal(sheet.querySelector('.Sheet-more').textContent, 'Show 3 more of 4');
+  assert.equal(sheet.rows().length, 7, 'rows() gives all the rows, also the ones not drawn');
+  click(sheet.querySelector('.Sheet-more td'));
+  assert.equal(drawn(), 6);
+  sheet.update(undefined, { selected: 'r6' });
+  assert.equal(drawn(), 7, 'the selected row is drawn');
+  assert.equal(sheet.querySelector('.is-selected .Sheet-num').textContent, '7');
+});
+
+test('a spreadsheet checks rows, a whole group, or all rows', () => {
+  const seen = [];
+  const sheet = gui.spreadsheet([{ id: 'a', kind: 'Pipe' }, { id: 'b', kind: 'Duct' }, { id: 'c', kind: 'Pipe' }], {
+    columns: [{ key: 'id', title: 'Id' }],
+    group: (row) => row.kind,
+    groupsClosed: true,
+    checks: true,
+    onCheck: (keys) => seen.push(keys),
+  });
+  document.body.append(sheet);
+  assert.deepEqual(sheet.rows(), [], 'the groups start closed');
+  const boxes = () => [...sheet.querySelectorAll('.Sheet-check')];
+  const tick = (input) => {
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event('change'));
+  };
+  tick(boxes()[2]); // header, Duct, Pipe
+  assert.deepEqual(sheet.checked(), ['a', 'c'], 'the group Pipe');
+  assert.equal(boxes()[0].indeterminate, true, 'the header box is mixed');
+  tick(boxes()[0]);
+  assert.deepEqual(seen.at(-1), ['a', 'b', 'c'], 'all rows');
+  sheet.check([]);
+  assert.deepEqual(sheet.checked(), []);
+  sheet.update(undefined, { selected: 'b' });
+  assert.deepEqual(sheet.rows().map((row) => row.id), ['b'], 'the group of the selected row opens');
+  sheet.remove();
 });
 
 test('the loads draw one bar for each week with a load', () => {

@@ -13,7 +13,7 @@
 
 .World .RibbonMenu {
   align-items: stretch;
-  background-color: var(--dui-tabbar-bg);
+  background-color: var(--dui-color-bg);
   display: flex;
   flex-direction: column;
   grid-column: 1 / -1;
@@ -74,7 +74,7 @@
 }
 
 .World .HeaderBar .TabView-tabs .Tab {
-  background: var(--dui-tab-bg);
+  background: var(--dui-color-surface-raised);
   border-bottom: 2px solid transparent;
   color: var(--dui-color-text-muted);
   margin-bottom: 0;
@@ -82,19 +82,19 @@
 }
 
 .World .HeaderBar .TabView-tabs .Tab:hover {
-  background: var(--dui-tab-bg);
+  background: var(--dui-color-surface-raised);
   color: var(--dui-color-text-hover);
 }
 
 .World .HeaderBar .TabView-tabs .Tab.active,
 .World .HeaderBar .TabView-tabs .Tab.selected {
-  background: var(--dui-tab-bg);
+  background: var(--dui-color-surface-raised);
   border-bottom-color: var(--dui-color-accent);
   color: var(--dui-color-text);
 }
 
 .World .RibbonMenu > .RibbonBar {
-  background: var(--dui-ribbon-bg);
+  background: var(--dui-color-surface-raised);
   border-top: 1px solid var(--dui-color-border);
   flex: 1 1 auto;
   padding: 0 2px;
@@ -118,11 +118,11 @@
   background: var(--dui-color-bg);
   border: 0;
   border-radius: 0;
-  color: var(--dui-inspector-text);
+  color: var(--dui-color-text);
   display: flex;
   flex-direction: column;
-  font-family: var(--dui-inspector-font);
-  font-size: 12px;
+  font-family: var(--dui-font-ui);
+  font-size: var(--dui-font-size-sm);
   min-height: 0;
   min-width: 0;
   overflow-x: hidden;
@@ -198,7 +198,7 @@
 
 .World .Footer {
   align-items: center;
-  background: var(--dui-statusbar-bg);
+  background: var(--dui-color-bg);
   color: var(--dui-color-text-muted);
   display: flex;
   flex-direction: row;
@@ -282,7 +282,7 @@
   border-radius: var(--dui-radius);
   display: block;
   flex: 0 0 auto;
-  height: var(--dui-logo-size);
+  height: calc(var(--dui-headerbar-height) - 2px);
   max-height: 1.5rem;
   max-width: 1.5rem;
   object-fit: contain;
@@ -290,7 +290,7 @@
 }
 
 /* Compact shell (tablets, phones). Layout sets the grid areas inline: one
-   tabbed workspace beside the viewport in landscape, above it in portrait,
+   tabbed workspace beside the viewport in landscape, under it in portrait,
    and the ribbon menu as a bar along the bottom. */
 
 .World .WorkspaceTabs,
@@ -317,7 +317,7 @@
 }
 
 .World.is-compact .WorkspaceTabs .Tab .Icon {
-  font-size: 18px;
+  font-size: var(--dui-font-size-xl);
 }
 
 .World.is-compact .WorkspaceLeft,
@@ -331,7 +331,7 @@
 .World.is-landscape .WorkspaceLeft,
 .World.is-landscape .WorkspaceRight,
 .World.is-landscape .WorkspaceBottom {
-  border-left: 1px solid var(--dui-inspector-border);
+  border-left: 1px solid var(--dui-color-border);
 }
 
 .World.is-compact .WorkspaceStack {
@@ -404,7 +404,7 @@
 }
 
 .World.is-compact .Footer .StatusBar {
-  background: var(--dui-surface-raised-bg);
+  background: var(--dui-color-surface-raised);
   border: 1px solid var(--dui-color-border-strong);
   border-radius: 999px;
   bottom: var(--dui-space-4);
@@ -417,7 +417,7 @@
   padding: 0 var(--dui-space-4);
   position: absolute;
   right: 0;
-  transition: opacity var(--dui-transition-medium);
+  transition: opacity var(--dui-transition-fast);
   width: min(20rem, calc(100% - 7rem));
 }
 
@@ -425,10 +425,6 @@
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-}
-
-.World.is-workspace-hidden .Footer .StatusBar {
-  bottom: calc(var(--dui-space-5) + env(safe-area-inset-bottom, 0px));
 }
 
 .World.is-compact .RibbonMenu {
@@ -459,75 +455,119 @@
   padding: 0 0.75rem;
 }
 
-.World.is-compact .HeaderBar .TabView-tabs .Tab.active,
-.World.is-compact .HeaderBar .TabView-tabs .Tab.selected {
-  border-top-color: var(--dui-color-accent);
-}
-
+/* A bar item is marked only while what it opens shows. */
 .World.is-compact.is-ribbon-open .HeaderBar .TabView-tabs .Tab.active,
-.World.is-compact.is-ribbon-open .HeaderBar .TabView-tabs .Tab.selected {
+.World.is-compact.is-ribbon-open .HeaderBar .TabView-tabs .Tab.selected,
+.World.is-compact .LayoutToggle-compact.Active {
   background: var(--dui-color-surface-hover);
+  border-top-color: var(--dui-color-accent);
   color: var(--dui-color-accent);
 }
 
-@media (max-width: 480px) {
-  .World.is-compact .Logo {
-    display: none;
-  }
+/* The panels toggle is the last item of the bar, a tab like the others. */
+.World.is-compact .LayoutToggleBar {
+  align-self: stretch;
+  margin: 0;
 }
 
-/* Ribbon tray: hidden until a work mode (or the Tools toggle) opens it. */
-.World.is-compact .RibbonBar {
-  background: var(--dui-surface-raised-bg);
-  border-top: 1px solid var(--dui-color-border-strong);
-  bottom: 100%;
+.World.is-compact .LayoutToggle-compact {
+  background: var(--dui-color-surface-raised);
+  border: 0;
+  border-radius: 0;
+  border-top: 2px solid transparent;
+  color: var(--dui-color-text-muted);
+  flex-direction: column;
+  font-size: var(--dui-font-size-xs);
+  gap: 0;
+  height: 100%;
+  padding: 0 var(--dui-space-5);
+}
+
+.World.is-compact .Logo {
+  display: none;
+}
+
+/* Sheets: the ribbon tray, and the menu of a viewport toolbar, rise from
+   the bar over the viewport. */
+.World.is-compact .RibbonBar,
+.World.is-compact .Toolbar > .Menu {
+  animation: dui-sheet-up 0.16s ease-out;
+  background: var(--dui-color-surface-raised);
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--dui-color-border);
   box-shadow: var(--dui-shadow-overlay);
-  box-sizing: border-box;
+  left: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  right: 0;
+  width: auto;
+}
+
+@keyframes dui-sheet-up {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.World.is-compact .RibbonBar {
+  align-content: flex-start;
+  bottom: 100%;
+  container-type: inline-size;
   display: none;
   flex-wrap: wrap;
-  left: 0;
-  max-height: min(60vh, 22rem);
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: var(--dui-space-3);
+  padding: 0 var(--dui-space-3) var(--dui-space-3);
   position: absolute;
-  right: 0;
-  row-gap: var(--dui-space-3);
 }
 
 .World.is-compact.is-ribbon-open .RibbonBar {
   display: flex;
 }
 
+/* Tiles a quarter of a phone sheet wide; a group is as wide as its tiles, with
+   its name on top, so small groups share a row. */
+.World.is-compact .RibbonGroup {
+  border-right: 0;
+  max-width: 100%;
+  min-height: 0;
+  padding: var(--dui-space-3) 0 0;
+}
+
+.World.is-compact .RibbonGroup-label {
+  order: -1;
+  padding: var(--dui-space-3);
+  text-align: left;
+}
+
+.World.is-compact .RibbonGroup-items {
+  flex-wrap: wrap;
+  gap: 0;
+  justify-content: flex-start;
+}
+
+.World.is-compact .RibbonGroup-items > :not(.Button) {
+  margin: 0 var(--dui-space-4) var(--dui-space-3);
+}
+
 .World.is-compact .RibbonBar .Button {
-  min-height: 56px;
-  min-width: 72px;
+  max-width: none;
+  min-height: 60px;
+  min-width: 0;
+  width: min(25cqi, 6rem);
 }
 
-/* Workspace hidden: the viewport takes the whole screen. Only the panels
-   toggle stays, floating over the viewport corner. */
-.World.is-workspace-hidden .RibbonMenu {
-  border-top: 0;
+/* The viewport toolbar is solid here: a filter on it would hold its menu
+   inside it. Its menu is a sheet above the bar. */
+.World.is-compact .Toolbar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--dui-color-surface-raised);
 }
 
-.World.is-workspace-hidden .HeaderBar > :not(.LayoutToggleBar),
-.World.is-workspace-hidden .LayoutToggleBar > :not(.LayoutToggle-panels) {
-  display: none !important;
-}
-
-.World.is-workspace-hidden .LayoutToggle-panels {
-  align-items: center;
-  background: var(--dui-surface-raised-bg);
-  border: 1px solid var(--dui-color-border-strong);
-  border-radius: 50%;
-  bottom: calc(var(--dui-space-5) + env(safe-area-inset-bottom, 0px));
-  box-shadow: var(--dui-shadow-overlay);
-  box-sizing: border-box;
-  display: flex;
-  height: 44px;
-  justify-content: center;
+.World.is-compact .Toolbar > .Menu {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  padding: var(--dui-space-4) var(--dui-space-5);
   position: fixed;
-  right: calc(var(--dui-space-5) + env(safe-area-inset-right, 0px));
-  width: 44px;
-  z-index: 20;
+  top: auto;
+  z-index: 8;
 }

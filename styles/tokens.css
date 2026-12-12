@@ -1,8 +1,8 @@
 :root {
   /*
    * Color — the Bonsai viewer palette: slate greys with one green accent
-   * (dark default). Accent is for primary actions, focus, ribbon icons and
-   * the active tab mark. Light values live in themes/light.css.
+   * (dark default). Accent is for primary actions, focus, ribbon icons, the
+   * active tab mark and the selection. Light values live in themes/light.css.
    */
   --dui-color-bg: #26292f;
   --dui-color-surface: #2b2f36;
@@ -11,102 +11,47 @@
   --dui-color-surface-pressed: #24282f;
   --dui-color-surface-selected: rgba(255, 255, 255, 0.07);
   --dui-color-control: #31353d;
-  --dui-color-control-hover: #3a3f48;
-  --dui-color-overlay: #2b2f36;
   --dui-color-text: #d0d5dd;
   --dui-color-text-muted: #9aa4b3;
   --dui-color-text-subtle: #8f98a6;
   --dui-color-text-hover: #ffffff;
   --dui-color-border: #3e444e;
   --dui-color-border-strong: #5b6472;
-  --dui-color-separator: #3e444e;
-  --dui-color-focus: #5b6472;
   --dui-color-accent: #39b54a;
   --dui-color-accent-hover: #53c763;
   --dui-color-accent-soft: rgba(57, 181, 74, 0.18);
   --dui-color-on-accent: #14161a;
-  --dui-color-danger: #d4785a;
-  --dui-color-warning: #e4b35a;
-  --dui-color-success: #39b54a;
-  --dui-color-info: #7f95b0;
-
-  /* Shell chrome: tab bar, ribbon band, viewport surround, status bar. */
-  --dui-tabbar-bg: #26292f;
-  --dui-tab-bg: #31353d;
-  --dui-ribbon-bg: #31353d;
   --dui-viewport-shell-bg: #202329;
-  --dui-statusbar-bg: #26292f;
-  --dui-section-header-bg: #26292f;
   --dui-scroll-handle: #525a67;
   --dui-scroll-handle-hover: #697385;
 
-  /* ——— Typography (Nunito + Inconsolata, 16px body) ——— */
+  /* ——— Typography: one UI font, as the desktop viewer ——— */
   --dui-font-ui: "Nunito", sans-serif;
   --dui-font-mono: "Inconsolata", monospace;
-  /* UI scale — 10 / 12 / 14 / 16 / 18 / 22 */
-  --dui-font-size-xs: 0.625rem;    /* 10px — helpers, captions */
-  --dui-font-size-sm: 0.75rem;   /* 12px — secondary UI */
-  --dui-font-size-md: 0.875rem;       /* 14px — body / default */
-  --dui-font-size-lg: 1rem;   /* 16px — emphasis */
-  --dui-font-size-xl: 1.125rem;   /* 18px — section up-titles */
-  --dui-font-size-h1: 1.375rem; /* 22px */
-  --dui-font-size-h2: 1.25rem;   /* 20px */
-  --dui-font-size-h3: 1.125rem;  /* 18px */
-  --dui-font-size-h4: 1rem;      /* 16px */
-  --dui-font-size-h5: 0.875rem;  /* 14px */
-  --dui-font-size-h6: 0.75rem;   /* 12px */
-  --dui-line-height: 1.5;
+  --dui-font-size-xs: 0.625rem;  /* 10px — group labels, panel titles */
+  --dui-font-size-sm: 0.75rem;   /* 12px — panels, ribbon */
+  --dui-font-size-md: 0.875rem;  /* 14px — body */
+  --dui-font-size-lg: 1rem;      /* 16px */
+  --dui-font-size-xl: 1.125rem;  /* 18px */
   --dui-letter-spacing: 0.02em;
 
-  /* ——— Spacing (common steps: 2 / 5 / 10 / 15 / 20 / 25) ——— */
+  /* ——— Spacing ——— */
   --dui-space-1: 1px;
   --dui-space-2: 2px;
   --dui-space-3: 5px;
   --dui-space-4: 10px;
   --dui-space-5: 15px;
-  --dui-space-6: 20px;
-  --dui-space-7: 25px;
 
-  /* ——— Radius ——— */
-  --dui-radius: 4px;
+  /* ——— Radius: the panel radius of the desktop viewer ——— */
+  --dui-radius: 3px;
 
   /* ——— Elevation / focus ——— */
-  --dui-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --dui-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
   --dui-shadow-overlay: 0 8px 28px rgba(0, 0, 0, 0.35);
-  --dui-focus-ring: 0 0 0 3px var(--dui-color-accent-soft);
   --dui-transition-fast: 0.15s ease;
-  --dui-transition-medium: 0.2s ease;
-  --dui-transition-slow: 0.25s ease;
-
-  /*
-   * Liquid-glass hooks — surfaces use the palette above by default.
-   * Opt in: override surfaces + set --dui-surface-blur on the host/theme.
-   */
-  --dui-surface-bg: var(--dui-color-surface);
-  --dui-surface-raised-bg: var(--dui-color-surface-raised);
-  --dui-surface-overlay-bg: var(--dui-color-overlay);
-  --dui-surface-control-bg: var(--dui-color-control);
-  --dui-surface-blur: none;
-  --dui-surface-saturate: 1;
 
   /* ——— Workspace: the ribbon with its tab strip, and the footer ——— */
   --dui-headerbar-height: 36px;
-  --dui-ribbon-height: 108px;
+  --dui-ribbon-height: 128px;
   --dui-footer-height: 24px;
-  --dui-logo-size: calc(var(--dui-headerbar-height) - var(--dui-space-2));
-  --dui-logo-wordmark-max-width: 150px;
-
-  /* Inspector dock — properties panel (dark). Light overrides in themes/light.css. */
-  --dui-inspector-bg: #2b2f36;
-  --dui-inspector-border: #3e444e;
-  --dui-inspector-row: #26292f;
-  --dui-inspector-key: #9aa4b3;
-  --dui-inspector-value: #d0d5dd;
-  --dui-inspector-title: #d0d5dd;
-  --dui-inspector-section: #d0d5dd;
-  --dui-inspector-set: #26292f;
-  --dui-inspector-empty: #9aa4b3;
-  --dui-inspector-text: #d0d5dd;
-  --dui-inspector-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
