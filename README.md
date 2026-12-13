@@ -69,6 +69,7 @@ The package has no dependency.
 | `costs( lines, { columns, money, total, meter, selected, linked, onSelect } )` | a `div` with `update()` | A cost plan: a tree of cost lines with their amounts in columns |
 | `loads( sections, { weeks, today, zoom, selected, linked, onSelect } )` | a `div` with `update()` | The load of each resource, week by week, on the time axis of the schedule |
 | `cashFlowChart( data, { width, height, theme, part } )` | a `div` with `update()` | The cost of each month as bars and the cumulative cost as a line |
+| `sheetBar( { root, items, actions, covered, onChange } )` | a `nav` with `show()`, `refresh()` and `opened` | On a small screen, the bar at the foot of a page with its own layout: it opens one panel at a time over the view |
 | `workspace( { left, right, bottom, compactPanel } )` | a `div` with `ribbon`, `viewport`, `footer`, `addPanel()`… | The frame of an application |
 | `shortcuts( { 'ctrl+z': undo } )` | the function that stops | Keyboard shortcuts, not while the user types |
 | `fileDrop( target, onDrop, types )` | the function that stops | The files and folders that the user drops on `target` |
@@ -85,6 +86,28 @@ A tree and a drill-down list read your items through the same options: `id`, `la
 - The user drags a panel by its header to another dock, and undocks it into a dialog.
 - `panelsDialog` has a checkbox for each panel.
 - On a phone or a tablet, the workspace shows one panel at a time with a tab for each, and the ribbon is a bar along the bottom.
+
+## Small screens
+
+A screen is small (compact) when it is upright, 900 pixels wide or less, or a touch screen whose short side is 900 pixels or less. `isCompact( width, height )` gives the rule. `workspace()` uses it, and so does a page with its own layout:
+
+- `watchCompact( element )` gives the element the class `is-compact` (and `is-portrait` or `is-landscape`) while it is small. Style the small layout with these classes, not with a media query of your own.
+- `sheetBar( { root, items } )` is the bar at the foot of a small screen. Each item has a panel, and the bar opens one at a time. Give `covered` for a selection that covers the open panel, and call `refresh()` when it changes. On a large screen the bar does not show and does not change the panels.
+
+```js
+import { el, sheetBar } from '@aeco-dev/gui';
+
+const model = el( 'aside', {}, 'The model' );
+const tables = el( 'section', {}, 'The tables' );
+const root = el( 'div', {}, model, tables );
+const bar = sheetBar( { root, items: [
+	{ id: 'model', label: 'Model', icon: 'tune', panel: model },
+	{ id: 'tables', label: 'Tables', icon: 'table_rows', panel: tables },
+] } );
+root.append( bar );
+```
+
+On a touch screen, buttons are 36 pixels high or more.
 
 ## Toolbars
 

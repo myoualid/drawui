@@ -18,6 +18,8 @@ export { menu, tile, toolbar } from './toolbar.js';
 export type { ToolbarOptions } from './toolbar.js';
 export { fileDrop, popover, readDrop, shortcuts } from './input.js';
 export type { Drop, DroppedFile } from './input.js';
+export { isCompact, sheetBar, watchCompact } from './compact.js';
+export type { SheetBar, SheetBarOptions, SheetItem } from './compact.js';
 export { workspace } from './workspace.js';
 export type { Dock, Panel, PanelOptions, Ribbon, Workspace, WorkspaceOptions } from './workspace.js';
 export type { Day } from './timeline.js';

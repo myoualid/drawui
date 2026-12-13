@@ -452,7 +452,11 @@
   font-size: var(--dui-font-size-md);
   justify-content: center;
   max-width: 9rem;
-  padding: 0 0.75rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 0.4rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A bar item is marked only while what it opens shows. */
@@ -570,4 +574,41 @@
   position: fixed;
   top: auto;
   z-index: 8;
+}
+
+/* THE SHEET BAR (compact.ts): on a small screen, the bar at the foot opens
+   one panel at a time over the view; on a large screen it does not show. */
+.SheetBar {
+  display: none;
+}
+
+.is-compact .SheetBar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+}
+
+.SheetBar .Button {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.SheetBar .Button.active {
+  background: var(--dui-color-accent);
+  border-color: var(--dui-color-accent);
+  color: var(--dui-color-on-accent);
+}
+
+.is-sheet-closed {
+  display: none !important;
+}
+
+/* a finger is wider than a mouse pointer */
+@media (pointer: coarse) {
+  .Button,
+  .Operator {
+    min-height: 36px;
+  }
 }

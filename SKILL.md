@@ -28,6 +28,7 @@ description: Use when building a page or a Bonsai Web panel with @aeco-dev/gui. 
 - Planning and cost: `schedule` (Gantt chart), `costs` (cost plan), `loads` (resource loads), `cashFlowChart`. Each one takes plain rows and `selected`, `linked` and `onSelect`, so that a selection in one lights up the others.
 - Toolbars: `toolbar( { vertical } )` for icon buttons over a viewport or at the side of a page. For the menu of a button, add `menu()` after the button and join the two with `popover`. Use `tile` for a choice with a picture.
 - Application frame: `workspace()`, then `ribbon.addTab`, `ribbon.addGroup` and `addPanel`.
+- Small screens: a page with its own layout uses `watchCompact( root )` and styles `.is-compact`, and `sheetBar()` to open one panel at a time. Do not write a media query of your own for a phone.
 - Behaviour: `shortcuts`, `fileDrop`, `popover`, `isTyping`.
 
 ## Example: a Bonsai Web panel

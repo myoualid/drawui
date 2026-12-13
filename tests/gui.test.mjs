@@ -33,11 +33,66 @@ test('each factory returns a DOM element', () => {
     drillList: drillList({ id: String, label: String, children: () => [], title: String }), workspace: workspace(),
     toolbar: toolbar({}), menu: menu(), tile: tile('Shaded', el('span')),
     schedule: gui.schedule(), costs: gui.costs(), loads: gui.loads(), cashFlowChart: gui.cashFlowChart(null),
-    spreadsheet: gui.spreadsheet([], { columns: [] }),
+    spreadsheet: gui.spreadsheet([], { columns: [] }), sheetBar: gui.sheetBar({ root: el('div'), items: [] }),
   };
   for (const [name, element] of Object.entries(made)) assert.ok(element instanceof HTMLElement, name);
-  const factories = Object.keys(gui).filter((name) => !['el', 'isTyping', 'shortcuts', 'fileDrop', 'readDrop', 'popover'].includes(name));
+  const factories = Object.keys(gui).filter((name) => !['el', 'isTyping', 'shortcuts', 'fileDrop', 'readDrop', 'popover', 'isCompact', 'watchCompact'].includes(name));
   assert.deepEqual(Object.keys(made).sort(), factories.sort());
+});
+
+test('a small screen is compact: upright, or 900 pixels wide or less', () => {
+  assert.equal(gui.isCompact(390, 844), true);
+  assert.equal(gui.isCompact(820, 1180), true);
+  assert.equal(gui.isCompact(900, 600), true);
+  assert.equal(gui.isCompact(1280, 800), false);
+});
+
+test('the sheet bar opens one panel at a time on a small screen, and a selection covers it', () => {
+  const sized = (width, height) => {
+    const root = el('div');
+    Object.defineProperty(root, 'clientWidth', { value: width });
+    Object.defineProperty(root, 'clientHeight', { value: height });
+    return root;
+  };
+  const model = el('aside');
+  const tables = el('section');
+  let covered = false;
+  let more = false;
+  const root = sized(390, 844);
+  const bar = gui.sheetBar({ root, items: [
+    { id: 'model', label: 'Model', icon: 'tune', panel: model },
+    { id: 'tables', label: 'Tables', icon: 'table_rows', panel: tables, when: () => more },
+  ], covered: () => covered });
+  const [modelButton, tablesButton] = bar.querySelectorAll('[data-sheet]');
+  assert.equal(root.classList.contains('is-compact'), true);
+  // nothing open: the view alone; a button with no use now does not show
+  assert.equal(model.classList.contains('is-sheet-closed'), true);
+  assert.equal(tablesButton.hidden, true);
+  click(modelButton);
+  assert.equal(bar.opened, 'model');
+  assert.equal(model.classList.contains('is-sheet-closed'), false);
+  assert.equal(modelButton.classList.contains('active'), true);
+  more = true;
+  bar.refresh();
+  click(tablesButton);
+  assert.equal(model.classList.contains('is-sheet-closed'), true);
+  assert.equal(tables.classList.contains('is-sheet-closed'), false);
+  // a selection covers the open panel, and gives it back
+  covered = true;
+  bar.refresh();
+  assert.equal(tables.classList.contains('is-sheet-closed'), true);
+  covered = false;
+  bar.refresh();
+  assert.equal(tables.classList.contains('is-sheet-closed'), false);
+  // the open button again closes it
+  click(tablesButton);
+  assert.equal(bar.opened, null);
+  // a large screen: the page puts the panels, the bar does nothing to them
+  const wide = sized(1280, 800);
+  const panel = el('aside');
+  gui.sheetBar({ root: wide, items: [{ id: 'model', label: 'Model', icon: 'tune', panel }] });
+  assert.equal(wide.classList.contains('is-compact'), false);
+  assert.equal(panel.classList.contains('is-sheet-closed'), false);
 });
 
 test('a button calls its handler; an icon button has its title as its name', () => {

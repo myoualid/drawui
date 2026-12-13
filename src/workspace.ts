@@ -5,6 +5,7 @@
 
 import { iconButton, text } from './controls.js';
 import { el, icon, layoutChanged, onDrag } from './dom.js';
+import { isCompact } from './compact.js';
 import type { Child } from './dom.js';
 import { shortcuts } from './input.js';
 import { list, listItem } from './lists.js';
@@ -16,11 +17,10 @@ export type Dock = 'left' | 'right' | 'bottom';
 const DOCKS: Dock[] = ['left', 'right', 'bottom'];
 const DOCK_CLASS: Record<Dock, string> = { left: 'WorkspaceLeft', right: 'WorkspaceRight', bottom: 'WorkspaceBottom' };
 const DOCK_KEYS: Record<Dock, string> = { left: 'Ctrl+B', right: 'Ctrl+Alt+B', bottom: 'Ctrl+J' };
-// pixels: the least size of a dock, the width of a resizer, and the window
-// width under which the workspace is compact
+// pixels: the least size of a dock and the width of a resizer; a small
+// screen is the rule of compact.ts
 const MIN_SIZE = 160;
 const RESIZER = 7;
-const COMPACT_WIDTH = 900;
 const COMPACT_BAR = 52;
 const COMPACT_RESIZER = 12;
 
@@ -238,8 +238,7 @@ export function workspace(options: WorkspaceOptions = {}): Workspace {
   const measure = (): void => {
     const { clientWidth: width, clientHeight: height } = root;
     if (!width || !height) return;
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    const on = height > width || width <= COMPACT_WIDTH || (coarse && Math.min(width, height) <= COMPACT_WIDTH);
+    const on = isCompact(width, height);
     const portrait = height > width;
     if (on === compact.on && portrait === compact.portrait) return;
     Object.assign(compact, { on, portrait });

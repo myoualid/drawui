@@ -1,6 +1,6 @@
 {
   "name": "@aeco-dev/gui",
-  "version": "0.0.0-alpha.20261212.2",
+  "version": "0.0.0-alpha.20261213",
   "description": "Widgets for the pages of a Bonsai Web application: plain DOM elements, a ribbon, docked panels and dialogs.",
   "type": "module",
   "main": "./dist/gui.js",
